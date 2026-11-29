@@ -757,3 +757,15 @@ La cosa simpatica che posso fare con questa cosa è far vedere che se ci basiamo
 Per questo è anche importante fare proprietà che richiedono che gli identificatori siano utilizzati correttamente. E soprattutto scrivere gli identificatori nelle specifiche, cosa completamente assente da questo contratto. Però è anche interessante vedere fino a dove ti puoi spingere con queste limitazioni.
 
 Per esempio nelle specifiche non c'è scritto da nessuna parte che `cancelRecovery()` deve esistere. E magari posso anche fare una versione che non lo usa, ma annulla implicitamente una recovery se ne viene iniziata un'altra.
+
+Per ora faccio i test. Comincio con **can-change-owner**. Nella versione variabile, basta confrontare il valore della variabile `owner`. Nell'altra versione, non so, perché si basa sulle revert.
+
+"Can change owner" significa che basta un esempio di proprietario cambiato. Quindi. Ehh. Metto delle postghost ai metodi che dovrebbero richiedere il proprietario. Mi segno l'indirizzo che gli è andato bene. Se cambia, abbiamo un esempio. No dai abbastanza semplice.
+
+Sai che invece **can-change-guardian**.sol ha proprio quel problema?
+
+Pensiamoci bene. Prendiamo un mittente che non fa revertare un metodo per guardiani. Come farei **cant-change-guardian**? Asserendo che, arrivati alla fine di quel metodo, il mittente non. Eh no. Eh no, perché. No non so.
+
+Funziona col proprietario perché è solo uno. Come si fa?
+
+Prendiamo un indirizzo `a`. Assumiamo che prima non revertasse. Ok. Ok. Poi. Se adesso reverta, ok bene. Vogliamo almeno un esempio di questa cosa. Almeno un esempio significa negate. Ma negate significa che le revert sono negative. E allora niente. Non si può.
