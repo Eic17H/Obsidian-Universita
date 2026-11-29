@@ -769,3 +769,11 @@ Pensiamoci bene. Prendiamo un mittente che non fa revertare un metodo per guardi
 Funziona col proprietario perché è solo uno. Come si fa?
 
 Prendiamo un indirizzo `a`. Assumiamo che prima non revertasse. Ok. Ok. Poi. Se adesso reverta, ok bene. Vogliamo almeno un esempio di questa cosa. Almeno un esempio significa negate. Ma negate significa che le revert sono negative. E allora niente. Non si può.
+
+---
+
+**only-one-owner** non si può in SolCMC. Richede di fare due chiamate dallo stesso punto di partenza. Serve Certora per quello.
+
+**removal-can-happen-variable** è semplice. Chiaramente tutti quelli non-variable che riguardano lo status di guardiano non si possono fare in SolCMC.
+
+In 10 minuti dà UNK. Non lo so. Non capisco neanche il criterio. Sarà che è un contratto molto complesso.
