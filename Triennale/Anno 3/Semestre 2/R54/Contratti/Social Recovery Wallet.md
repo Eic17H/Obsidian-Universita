@@ -934,3 +934,5 @@ Essenzialmente era $condizioni \to ¬revert$. Ma per evitare che revertasse per 
 Poi dal tablet dopo che rifaccio le proprietà vedo anche come frasarlo meglio e quali proprietà colpisce.
 
 Siamo arrivati a 19 versioni.
+
+Ok problemino ne devo togliere due, se manca un metodo l'iniezione postghost si arrende e l'esecuzione in batch non parte neanche per le altre versioni.
