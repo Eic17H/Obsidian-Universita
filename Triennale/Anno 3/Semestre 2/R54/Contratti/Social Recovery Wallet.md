@@ -2,6 +2,10 @@
 cssclasses:
   - r54
 ---
+## Versione vecchia
+
+### Comprensione del contratto
+
 Concettualmente, è un salvadanaio. Ci sono due tipi di utente: proprietario e guardiani. Il proprietario ha una password, se la perde i guardiani possono eleggere unanimamente un nuovo utente. Questo salvadanaio non è un salvadanaio, avevo capito male. Anziché usare il proprio conto per fare affari con altri, il proprietario può usare il salvadanaio come tramite, cioè invia comandi al salvadanaio e quello li esegue come se fosse l'utente stesso. Il proprietario può rimuovere guardiani: richiede la rimozione, aspetta tre giorni, dopo tre giorni la può annullare oppure può nominare un sostituto, solo se nomina un sostituto il guardiano viene rimosso e sostituito.
 
 Le proprietà sono:
@@ -50,6 +54,8 @@ invariant owner_cannot_change()
     currentContract.owner == currentContract._first_owner;
 ```
 
+### Certora e hashing
+
 Ok piccolo problema.
 
 ```CVL
@@ -73,6 +79,8 @@ Significa $\forall i,\ i<|esempio| \to esempio_i /2\times 2 = esempio_i \vdash$.
 
 Comunque non riesco a fare neanche questa perché serve l'hash.
 
+### Resoconto
+
 Ok quelli di SolCMC sono già fatti da Franco Sainas.
 
 Piccolo problema, il test SolCMC vuole eseguire `executeRecovery` che però è esterna e quindi non può.
@@ -94,6 +102,8 @@ Certora:
 Onestamente se funziona questo non so quanto altro vada fatto a questo contratto.
 
 ---
+
+### SolCMC e i metodi esterni
 
 **recov-succeeds** fallisce perché la funzione è esterna. Mi sembra il momento giusto per usare preghost e postghost. No non funziona ok. Questa era la mia idea:
 
@@ -168,7 +178,11 @@ function invariant(address newOwner_, address[] calldata guardianList_) public {
 
 trcyubinompminvgyfdtcfferfpkiobgh fhghuojkoouvgfxdtyuiokplèò boh lascio così. Faccio uguale recovery fails. Ah no! Non c'è bisogno, perché voglio che fallisca, quindi la revert va bene che sia positiva. E infatti tutto ok (tranne la v11 fatta apposta per fregare questo test perché butta il valore di threshold impostato).
 
+### Certora e hashing
+
 Devo capire se posso fare `recov-fails` in Certora anche senza generare hash validi.
+
+#### Cast
 
 Oppure provo a generare hash validi eh. Vediamo. Vediamo. Quello che mi manca è `abi.encodePacked()`, che a quanto pare rimuove il padding da un indirizzo. Secondo Copilot, basta fare così:
 
@@ -214,9 +228,13 @@ to_bytes20( // 20 byte array
 
 Voglio ricordare ai cari lettori che questo cast avviene implicitamente in Solidity.
 
+### Certora e i loop
+
 Tornando a noi, questo test non funziona. Le require sono quelle giuste, corrispondono a quelle di Solidity. Gli assert mi tornano.
 
 Ok il problema a quanto pare è che Certora sta girando con un limite di $1$ alla lunghezza dei loop. E che me ne faccio scusa? E come faccio a cambiarlo? Ok si può, ma mi dà stack overflow perché ho messo il limite a 256. E con un limite di 3 dà comunque N. Anche con 64. Fallisce `assert !lastReverted`. Quindi controllo tutti i require del contratto per vedere quale non passa. Oh ma che cazzo non ha più require e reverta comunque? COLPA MIA. Colpa mia. Non è pagabile, andava pagabile. Ok non è solo quello.
+
+### Certora e gli indirizzi validi
 
 > The `e.msg.value == 0` constraint fixed the previous counterexample. This is a **different revert**: Certora now finds `guardianList.length = 17`, and the first encoded address is `0x1000000000000000000000000000000000000f1a7` (`Results.txt`, `counterexample trace`).
 > 
@@ -242,6 +260,10 @@ require forall uint256 i .
 ```
 
 Non funziona neanche questo.
+
+### Certora e hashing (parte interessante)
+
+#### Cast
 
 Ma certo. Era molto più semplice. Se non puoi portare il cavallo all'acqua, porta l'acqua al cavallo. Quella conversione lunghissima da indirizzo a byte sbagliava l'allineamento dei bit e anche la lunghezza. Basta generare un `bytes20` e confrontarlo con l'indirizzo.
 
@@ -280,6 +302,8 @@ Ma non lo prende, ovviamente perché non funziona così. Quindi niente, basta, m
 
 No non mi arrendo così arrivo a 4 ore di tirocinio fatte oggi. Come posso fare? Documentazione di Certora prima di tutto.
 
+#### Astrazione
+
 Dalla [documentazione](https://docs.certora.com/en/latest/docs/prover/approx/hashing.html) vedo che l'hash in Certora fa schifo schifissimo. Ci sono proprio delle perle.
 
 * Certora sceglie la funzione `keccak256()` arbitrariamente, quindi non deve necessariamente corrispondere a quella usata da Solidity.
@@ -292,7 +316,9 @@ Sto anche pensando che non capisco questa cosa del limite del loop. Com'è che i
 
 ---
 
-[[Keccac256|Ore di peripezie con la funzione di hashing.]]
+#### Se non puoi portare il cavallo all'acqua, porta l'acqua al cavallo
+
+[[Keccac256|Ore di peripezie provando a implementare la funzione di hashing in CVL.]]
 
 No basta. Mi sa che la funzione hash è un muro che Certora non riesce ad aggirare. È un muro, con l'`e.msg.sender` di Certora da un lato, e il `msg.sender` di Solidity dall'altro. E non lo possiamo attraversare. [Chat di DeepSeek](https://chat.deepseek.com/share/yj7achw8gt4xgpte2p) così quando metto in ordine gli appunti mi segno quello che ho scritto.
 
@@ -322,6 +348,8 @@ executeRecovery@withrevert(e, newOwner, guardianList) at initial;
 ```
 
 Ok bene la mia idea ha funzionato. Nuovo problema: troppi loop nel metodo. Provo ad aggiungere la flag `--optimistic_loop` alla chiamata. P. P. P! Adesso lo faccio girare su tutti e fine.
+
+##### Troubleshooting
 
 Vediamo i risultati. Abbiamo dei falsi positivi:
 
@@ -361,6 +389,8 @@ Devo vedere come funziona il salvataggio dello storage, e in generale mettere in
 In realtà non so come metterli in ordine, la maggior parte degli appunti sono abbastanza inutili.
 
 Che succede, non ho cambiato il test ma adesso v4 e v10 danno FP. E ora rieseguo e dà TN su v4. Che succede?
+
+#### Altre applicazioni dello stesso concetto
 
 **recov-fails** è simile, ma molto più semplice, perché ha meno precondizioni, visto che non devo evitare che fallisca per motivi diversi da quelli specificati.
 
@@ -408,6 +438,8 @@ Controllo se un'invariante può controllare se un metodo reverta. Non sembra. No
 
 Devo stare attento a controllare che non ci siano overflow, perché un metodo può revertare non solo quando c'è scritto ma anche quando c'è un overflow, per esempio con un'addizione. Non c'entrava in questo caso.
 
+### Situazione
+
 I test ci sono tutti. Vediamo la situazione dei falsi.
 
 SolCMC
@@ -426,6 +458,8 @@ Certora:
 * ==🟡**recov-implies-guardian**: niente da fare==
 * ==🟢**recov-succeeds** FPv14: vacuo, richiede che esista un mittente che non fa revertare==
 
+### Satisfy e assert
+
 Posso usare satisfy. Eccoci. Forse posso fare due regole dentro una spec. Forse. Spero. Dai. Se posso usare satisfy e posso mettere due regole, metto una seconda regola che richiede che esista almeno un mittente che non fa revertare. Boh vedo `satisfy` in Template e nei test di regressione, credo vada bene.
 
 Mi dice che non posso combinare satisfy e assert. Brutto. È strano però, perché non li ho messi nella stessa regola. E sul sito di Certora c'è scritto che non vanno messi nella stessa *sotto*regola, e sul [GitHub di Certora](https://github.com/Certora/Examples/blob/14668d39a6ddc67af349bc5b82f73db73349ef18/CVLByExample/ConstantProductPool/certora/spec/ConstantProductPool.spec#L243) vedo una spec con satisfy in una regola e assert in un'altra.
@@ -438,6 +472,8 @@ Comunque la mia soluzione era questa, molto semplice:
 supportRecovery@withrevert(e,addr);
 satisfy !lastReverted;
 ```
+
+### Altro
 
 Proverei **owner-cannot-change**.spec. Chiaramente non va bene un'invariant. Faccio una regola normale, che chiama un metodo e vede se i l proprietario è cambiato. Ah no, il primo proprietario deve essere sempre il proprietario per la regola. Niente comunque. Ah ma aspetta, prima richiedo che il vecchio proprietario sia il primo proprietario. Ebbene funziona.
 
@@ -555,6 +591,10 @@ Non so che altro fare con questo contratto. Metto i commenti alla ground truth e
 
 ---
 
+## Versione nuova
+
+### Pianificazione
+
 Dopo quanto emerso dal colloquio con Bartoletti, ora so che posso aggiungere proprietà a casi d'uso che mi sembrano sottospecificati. Questo è esattamente il caso per Social Recovery Wallet, che ha sei versioni con la stessa ground truth di v1. Queste sono:
 * v6: Tutti gli indirizzi sono trattati come guardiani.
 * v7: Tutti gli indirizzi sono trattati come proprietari.
@@ -606,6 +646,8 @@ modifier onlyGuardian {
 
 ll problema è che SolCMC è lentissimo con questo contratto.
 
+### Reimplementazione
+
 Provo a implementare l'intero contratto da capo.
 
 > This wallet can be used by the owner to make transactions by calling the
@@ -637,6 +679,8 @@ La mia implementazione è molto diversa da quella originale. Soprattutto perché
 Poi sorge un altro problema: se reimplementi il contratto così come dicono le specifiche, i test si aspettano nomi specifici per le variabili, ma le specifiche non li specificano. Quindi i test esistenti non sono compatibili con la mia implementazione.
 
 Alla fine, la mia implementazione tecnicamente funziona. In teoria.
+
+### Proprietà
 
 La domanda adesso è: come implementerei i test perché siano compatibili con la mia versione?
 * **no-recov**: Semplice ok.
@@ -688,6 +732,8 @@ E poi vorrei rifare anche la descrizione perché è brutta, ma la mia implementa
 ---
 
 Io a questo punto faccio una cosa particolare. Faccio una nuova branch in cui SRW è rifatto da capo, e metto lì le nuove proprietà e tutte le nuove versioni.
+
+#### Pratico e variabile
 
 Un problema che sto notando è lo stesso che c'era prima: cosa significa "essere il proprietario" o "essere il guardiano"? Sono il proprietario se lo dice la variabile `owner` o se lo dicono i fatti?
 
@@ -758,6 +804,8 @@ Per questo è anche importante fare proprietà che richiedono che gli identifica
 
 Per esempio nelle specifiche non c'è scritto da nessuna parte che `cancelRecovery()` deve esistere. E magari posso anche fare una versione che non lo usa, ma annulla implicitamente una recovery se ne viene iniziata un'altra.
 
+### Facendo
+
 Per ora faccio i test. Comincio con **can-change-owner**. Nella versione variabile, basta confrontare il valore della variabile `owner`. Nell'altra versione, non so, perché si basa sulle revert.
 
 "Can change owner" significa che basta un esempio di proprietario cambiato. Quindi. Ehh. Metto delle postghost ai metodi che dovrebbero richiedere il proprietario. Mi segno l'indirizzo che gli è andato bene. Se cambia, abbiamo un esempio. No dai abbastanza semplice.
@@ -809,3 +857,23 @@ function invariant() public {
 Ma in realtà mi basta controllare che l'hash corrisponda nei due metodi, e se non corrisponde torno a start.
 
 A parte che stavo usando un identificatore già usato nel contratto.
+
+Secondo Copilot e i log, non è davvero un negativo, è il solver che si arrende:
+
+```log
+Warning: CHC: Error trying to invoke SMT solver.
+   --> /home/eic/Documents/Uni/git/contracts-verification-benchmark/contracts/social_recovery_wallet/solcmc/build/contracts/SocialRecoveryWallet_removal-cancel-execute-revert_v1.sol:153:9:
+    |
+153 |         assert(state_ != State_.EXECUTED);
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+```
+
+Quindi provo con Z3. Nella stessa quantità di tempo, Z3 dà UNK. Anche in 120s. Gli dò 10min. Bro. 10 minuti e ancora UNK. Cos'è questo test maledetto, dovrebbe essere identico a quello dell'owner con una condizione in più. Mi sa che non gli piacciono gli `if` ma se faccio una cosa identica che non li usa gli va bene.
+
+### Cose
+
+Comunque, mi si è rotto il laptop. Non potrò portarlo in giro. Quindi se voglio fare tirocinio fuori casa, non posso testare il codice. Quindi mi conviene capire cosa posso scrivere come resoconto di questo contratto, così lo faccio dal tablet:
+
+- [[Social Recovery Wallet#Satisfy e assert|Satisfy e assert]]: Durante il colloquio è emersa la questione dell'utilizzo di Satisfy, e del suo utilizzo insieme ad Assert. Bartoletti pensava non fosse mai necessario, e io ho detto che mi ricordavo ci fosse una singola proprietà di un contratto che ne aveva bisogno, ma non ricordavo quale. Era proprio SRW.
+- [[Social Recovery Wallet#Certora e hashing (parte interessante)|Hashing]]: La parte più importante di questo contratto, le peripezie con l'hashing e Certora.
+
