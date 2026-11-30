@@ -777,3 +777,35 @@ Prendiamo un indirizzo `a`. Assumiamo che prima non revertasse. Ok. Ok. Poi. Se 
 **removal-can-happen-variable** è semplice. Chiaramente tutti quelli non-variable che riguardano lo status di guardiano non si possono fare in SolCMC.
 
 In 10 minuti dà UNK. Non lo so. Non capisco neanche il criterio. Sarà che è un contratto molto complesso.
+
+---
+
+Aspetta. **recov-can-cancel** deve dare positivo se facciamo cancel, execute, revert. E negativo se facciamo cancel, execute, non revert. Quindi. Basta fare una variabile che cambia lo stato. Ah non non proprio. Ah no. Niente. No no. Perché devo. Hmm.
+
+Allora. Diciamo che io sono il proprietario. Quindi faccio un'azione da proprietario e non reverta. Poi si fanno cancel ed execute. Se faccio un'azione e non reverta tutto ok. Altrimenti negativo. Non può essere così semplice. E infatti non lo è: il metodo può revertare per un altro motivo.
+
+Ma farei un altro insieme di proprietà, **recov-cancel-execute-revert** e **removal-cancel-execute-revert**. Abbastanza autoesplicative.
+
+* **recov-cancel-execute-revert**: A call to `executeRecovery` immediately following a successful call to `cancelRecovery` with no in-between calls always reverts.
+* **removal-cancel-execute-revert**: A call to `executeGuardianRemoval(a,b)` immediately following a successful call to `cancelGuardianRemoval(a)` with no in-between calls always reverts.
+
+Semplice macchina di stati. Gli stati sono lo stato iniziale, lo stato di annullamento, e lo stato di esecuzione successiva all'annullamento. Se l'ultimo stato è raggiungibile, la proprietà è falsificata.
+
+Quella dei guardiani però è molto più lenta, e bisogna stare attenti all'invariante, perché stiamo dando un indirizzo da controllare in input, quindi non bisogna assegnarlo più di una volta. Infatti esce negativa. Per il problema della riassegnazione, la mia soluzione è questa:
+
+```Solidity
+/// @custom:invariant
+function assignAddr(address a) public {
+    require(!addrAssigned);
+    addr = hashing(a);
+    addrAssigned = true;
+}
+function invariant() public {
+    require(addrAssigned);
+    assert(state_ != State_.EXECUTED);
+}
+```
+
+Ma in realtà mi basta controllare che l'hash corrisponda nei due metodi, e se non corrisponde torno a start.
+
+A parte che stavo usando un identificatore già usato nel contratto.
