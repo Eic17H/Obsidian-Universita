@@ -870,10 +870,67 @@ Warning: CHC: Error trying to invoke SMT solver.
 
 Quindi provo con Z3. Nella stessa quantità di tempo, Z3 dà UNK. Anche in 120s. Gli dò 10min. Bro. 10 minuti e ancora UNK. Cos'è questo test maledetto, dovrebbe essere identico a quello dell'owner con una condizione in più. Mi sa che non gli piacciono gli `if` ma se faccio una cosa identica che non li usa gli va bene.
 
-### Cose
+### Per la tesi
 
 Comunque, mi si è rotto il laptop. Non potrò portarlo in giro. Quindi se voglio fare tirocinio fuori casa, non posso testare il codice. Quindi mi conviene capire cosa posso scrivere come resoconto di questo contratto, così lo faccio dal tablet:
 
 - [[Social Recovery Wallet#Satisfy e assert|Satisfy e assert]]: Durante il colloquio è emersa la questione dell'utilizzo di Satisfy, e del suo utilizzo insieme ad Assert. Bartoletti pensava non fosse mai necessario, e io ho detto che mi ricordavo ci fosse una singola proprietà di un contratto che ne aveva bisogno, ma non ricordavo quale. Era proprio SRW.
 - [[Social Recovery Wallet#Certora e hashing (parte interessante)|Hashing]]: La parte più importante di questo contratto, le peripezie con l'hashing e Certora.
 
+#### Certora
+
+Vediamo però se le stesse cose interessanti sono rimaste.
+
+La vecchia **recov-succeeds** era quella che richiedeva sia assert che satisfy.
+
+#### Da fare col tablet
+
+Mi rendo conto che devo fare ancora più proprietà. Perché per esempio, **recov-fails**, va separata in tre:
+* La variabile `owner` non cambia se la recovery non ha i prerequisiti.
+* Il comportamento di proprietario non cambia se la recovery non ha i prerequisiti.
+* La recovery reverta se non ha i prerequisiti.
+
+Manca la terza. Che schifo madonna. Ah ma c'era già. Solo con un nome diverso, **recov-cancel-execute-reverts**.
+
+No che casino. No che casino. Devo fare tantissime proprietà simili.
+
+Problema. Cioè, forse non tanto, ma devo chiarirmi le idee.
+
+- **removal-requires-owner**: Guardian behavior changes if owner behavior.
+- **removal-requires-owner-variable**: Guardian list changes if owner variable.
+
+Come definisco "owner behavior"? Lo definisco come "guardian behavior changes". Quindi non posso usarlo sia come require che come assert. Quindi questa proprietà non ha senso.
+
+Quindi mi lascio questo dilemma a quando vorrò fare tirocinio senza il computer a disposizione.
+
+L'altra cosa è che io ho chiamato una proprietà **recov-can-happen**. Io farei due proprietà:
+- **recov-possible**: `executeRecovery@withrevert(e,args); satisfy !lastReverted;`.
+- **recov-prerequisites-not-revert**: `executeRecovery@withrevert(eok,argsok); assert !lastReverted;`.
+- **recov-prerequisites-change-owner**: `executeRecovery@withrevert(eok,argsok); assert owner==newOwner;`.
+
+Una cosa del genere.
+
+Tra le condizioni c'è anche da considerare che `round` può fare overflow.
+#### Certora
+
+**recov-succeeds** significa che "se i prerequisiti sono soddisfatti, la recovery non reverta". Questo con la nuova nomenclatura sarebbe **recov-prerequisites-not-revert**.
+
+Ok in realtà adesso che sto rifacendo le proprietà, è un po' inutile. Non serve più. Però forse sì.
+
+Il concetto è che se la proprietà richiede... Eh boh. Da fare anche questo col tablet.
+
+Controllo un attimo l'altra branch.
+
+La vecchia v14 era "recovery always reverts". La vecchia proprietà era "if a number of guardians greater than or equal to the threshold have participated in the same recovery round, and selected the same new owner, then `executeRecovery()` will succeed and `owner == newOwner`.".
+
+Il problema di Certora era che per determinare un mittente corretto, devo richiedere che ok il trick essenzialmente il mio trick. Quello che dovevo fare era:
+
+- Richiedere che il mio mittente fosse accettato da `executeRecovery`;
+- Richiedere le altre condizioni;
+- Asserire che `executeRecovery` andasse a buon fine.
+
+Essenzialmente era $condizioni \to ¬revert$. Ma per evitare che revertasse per colpa del mittente, dovevo richiedere un mittente corretto. Se reverta sempre, quell'implicazione è falsa, ma non esiste un mittente corretto quindi il test usciva vero.
+
+Poi dal tablet dopo che rifaccio le proprietà vedo anche come frasarlo meglio e quali proprietà colpisce.
+
+Siamo arrivati a 19 versioni.
