@@ -455,3 +455,166 @@ creaReadme crowdfund
 18:17, si comincia, vediamo quando finisce tutto.
 
 19:20 siamo a **reclaim-own-funds**, tutto inutile tra l'altro perché è ancora pieno di UNK.
+
+## Ultimi tocchi
+
+Ci avviciniamo alla PR.
+
+Che falsi rimangono?
+
+SolCMC:
+- **donation-inc-onlyif-donate** FN: Errore della groundtruth, `selfdestruct`.
+- **donate-bal-inc** FNv4v9: Errore suo, niente da fare.
+- **donate-not-dec-donation** FNv14: Errore suo molto stupido.
+- **donation-dec-onlyif-reclaim** FNv2: Rientranza, correggere groundtruth.
+- **donation-dec-onlyif-reclaim** FNv7: Non ha senso.
+- **no-deadlock** FPv21v9: Idea.
+
+**no-deadlock** è formulata male. "If the sender has made a donation". Però la voglio lasciare al mio successore. Quello che faccio è togliere l'antecedente dalla require e metterlo nell'assert, appunto formulando l'assert come un'implicazione. Perché prima il mittente proprietario dava problemi, tendenzialmente il contratto nel pratico non è bloccato, ma secondo il test lo era: nel pratico il proprietario può sbloccarlo senza donare, ma il test lo obbliga a donare. Quindi c'è uno stato in cui il contratto si può sbloccare, ma la condizione di sblocco è esclusa dal test. Forse mi sbaglio.
+
+No non risolve niente.
+
+Tra l'altro no aspetta, dava FP su 21 e su v9, non c'entra. Ah certo, 21 perché l'antecedente è sempre falso, correggere ground truth. E invece v9. Stessa cosa, nessuno può fare donazioni. Cioè, i soldi se li prende, ma la variabile non cambia, quindi risulta che non ha donato.
+
+La soluzione è preghost e postghost per v9. Così mi segno diversamente se qualcuno ha fatto una donazione.
+
+```Solidity
+/// @custom:ghost
+mapping(address => bool) hasDonated;
+
+/// @custom:postghost function donate
+hasDonated[msg.sender] = true;
+
+/// @custom:postghost function reclaim
+hasDonated[msg.sender] = false;
+```
+
+No aspetta. Che tonto. Ho messo `address(this)` anziché `msg.sender`.
+
+Ok, v9 risolto, l'altro ground truth.
+
+- **no-receive-after-deadline** FPv2: Boh errore ground truth ti direi.
+- **wd-empties-balance** FNv2: Errore ground truth, rientranza.
+
+No aspetta. **donation-inc-onlyif-donate**. Donation. Non c'entra con la selfdestruct. Provo con ghost. Certamente adesso ci mette di più ad eseguire. Troppo lento, UNK.
+
+Provo a semplificarla.
+
+```Solidity
+/// @custom:ghost
+address addr_;
+bool addrAssigned_;
+bool inc;
+
+/// @custom:preghost function donate
+uint donbefore = donation[addr_];
+
+/// @custom:postghost function donate
+inc = (donation[addr_] > donbefore && addr_ != msg.sender);
+
+/// @custom:preghost function withdraw
+uint donbefore = donation[addr_];
+
+/// @custom:postghost function withdraw
+inc = (donation[addr_] > donbefore);
+
+/// @custom:preghost function reclaim
+uint donbefore = donation[addr_];
+
+/// @custom:postghost function reclaim
+inc = (donation[addr_] > donbefore);
+
+/// @custom:invariant
+function invariant(address a) public {
+    addr_ = a;
+    assert(!inc);
+}
+```
+
+Non credo si possa fare più semplice di così. Stessi risultati. Non so davvero. Aggiungo il check di `addrAssigned_`. Nulla. Non so proprio. Non ha il minimo senso. Ah beh. Ah beh. Mi ci è voluto guardare il contratto combinato generale per vedere che ho messo `&&` anziché `||`. Ah no, il problema è il `!=`. No, niente. Eh no, eh no, andava bene così.
+
+Quando è che è un problema? Quando aumenta quando non dovrebbe. Quando dovrebbe? Quando l'indirizzo dona. Cioè il problema è $\Delta \land \lnot(donate \land sender)$. Quindi, nella donate, $\Delta \land \lnot sender$, e nelle altre $\Delta$. Proprio quello che c'è già.
+
+Trucchetto:  `if(!addrAssigned_) inc=false;`. Nulla.
+
+Ok a qobufnewo rnij9d0ejg newk90nvffewjvndkiwkvfjewokvjkewkos ho capitom HO CAPITO. Cazzo. È la rientranza. Io posso. Io posso. Chiamare `donate`. Nel mentre allo stesso tempo la chiami tu. E durante l'esecuzione della mia, la tua donazione cambia. Ecco qui il nostro BELLISSIMO CONTROESEMPIO PER FORGE. ECCOLO QUA. BASTARDI. SONO QUI DA UN'ORAAAAAAAAAAAAAAA. Con questa proprietà noiosa. Semplicissima. Ho messo. Ho fatto. Una cosa assurda a questo coso. Trecento controlli.
+
+Vediamo se la rendo non-rientrante. No, dà comunque N. La v10 è effettivamente non-rientrante, io l'avevo improvvisata nel test. Vediamo. Prima dava UNK. Sono disposto a stare qui fin.......... P. Eccolo. Odio tutto. ERRORE GROUND TRUTH!!! TROVATO. Ok.
+
+Tornando a noi.
+
+Manca **wd-full-balance**, perché? Dovrebbe essere semplice.
+
+> after a non-reverting `withdraw`, the whole balance of the contract is sent to `owner`.
+
+Molto semplice ovviamente:
+
+```Solidity
+/// @custom:ghost
+uint cBalBefore;
+uint cBalAfter;
+uint oBalBefore;
+uint oBalAfter;
+
+/// @custom:preghost function withdraw
+cBalBefore = address(this).balance;
+oBalBefore = owner.balance;
+
+/// @custom:postghost function withdraw
+cBalAfter = address(this).balance;
+oBalAfter = owner.balance;
+assert(cBalAfter == 0);
+assert(oBalAfter > oBalBefore);
+assert(oBalAfter - oBalBefore == cBalBefore);
+```
+
+Fine.
+
+Ricapitolando:
+
+- **donation-dec-onlyif-reclaim** FNv2: Rientranza, correggere groundtruth.
+- **no-receive-after-deadline** FPv2: Boh errore ground truth ti direi.
+- **wd-empties-balance** FPv2: Errore ground truth, rientranza.
+- **donation-inc-onlyif-donate** FN: Rientranza, ground truth.
+
+Ok. Chi si salva?
+
+- **donation-inc-onlyif-donate**: v9 e v21 vacuamente, v10 perché è sicura.
+
+Ah le altre sono singole.
+
+Questa cosa di **wd-empties-balance** non l'ho capita. Boh la lascio così.
+
+Vediamo adesso i problemi con Certora.
+
+- **donation-\*-onlyif-\*** FP molti: Non modella la rientranza.
+- **donate-bal-inc** FNv4: Non lo so veramente non lo so.
+- **no-deadlock** FNv6: Non ho
+
+più voglia. Metto su **no-deadlock** che i mittenti dei tre ambienti devono essere uguali, ma davvero non lo so, perché è proprio la v6 che reverta? Dovrebbe fare il contrario. E poi metto anche lo storage.
+
+- **no-receive-after-deadline** deve controllare che il blocco modellato sia entro i limiti di Solidity, per il resto non modella selfdestruct.
+- **owner-only-recv**: stesso problema, e per il resto ho lasciato un commento.
+- **reclaim-own-funds**: ok va bene redirect.
+- **wd-full-balance** stessa cosa
+- **wd-transfer-to-owner** stessa cosa
+
+Domani devo controllare che ci siano i commenti. O magari lo faccio adesso. Dai. No anzi no.
+
+Da modificare domani:
+- **no-receive-after-deadline**
+- **owner-only-recv**
+
+Da eseguire domani:
+- **no-receive-after-deadline**
+- **owner-only-recv**
+- **no-deadlock**
+
+Mettere commenti:
+- **donation-\*-onlyif-\***
+- **no-receive-after-deadline**
+- **reclaim-own-funds**
+- **wd-full-balance**
+- **wd-transfer-to-owner**
+
+E poi ho finito. Tranne che, ovviamente, Forge. Forge. Ci va ancora Forge. Figo però.

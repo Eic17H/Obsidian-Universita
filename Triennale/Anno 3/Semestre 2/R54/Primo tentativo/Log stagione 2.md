@@ -57,5 +57,10 @@ L'altra cosa importante è che posso aggiungere nuove proprietà ai contratti se
 
 L'altra cosa che devo chiedere a Bartoletti è se posso usare `/// @custom:nondef`.
 
-## 27 novembre
+## 30 novembre
 
+Vediamo vediamo vediamo.
+
+Ho finito VW (tranne Foundry), ho finito Escrow, ho finito HTLC. Mancano Bet e Crowdfund.
+
+Adesso farò Bet e Crowdfund, questi giorni faccio Forge. Così almeno la PR è fatta.
