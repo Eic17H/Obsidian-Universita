@@ -38,3 +38,25 @@ Ho invece aggiustato commenti e simili.
 Sì rimangono da correggere quei test di Certora di Bet che non so come correggere e così forse posso fare la PR. Ah no devo chiedere a Bartoletti. C'è anche quella cosa di rel-grows-linear e rel-strictly-incr.
 
 No basta sono qui da un'ora e non so come aggiustare quegli lte2.
+
+---
+
+Ultimi fix.
+
+Errore di tipo in v13. Credo di aver imparato a risolvere il problema.
+
+Perfetto ora fa schifo. Ok ricordiamoci che nel mio trick, devo fare cose della forma `(!signed || signedCheckOk) && (signed || unsignedCheckOk)`. 
+
+Risolte due.
+
+Allora allora. Certora è messo malissimo. Le proprietà del tipo **\*b-lte2** sono false. E il problema è che Certora parte da stati non validi. Non so come risolvere, addio.
+
+**candep** FPv6 dappertutto. Perché reverta. SolCMC niente da fare. Certora il mio nuovo amico assert+satisfy.
+
+Ok sta ignorando la satisfy.
+
+Ahh è sbagliato il parser. Perché io ho una `rule` col nome della proprietà, e una ovviamente col nome modificato. Tocca cambiare il [[Parser|parser]].
+
+Fatto quello, giro tutti i test Certora e ho finito con Bet.
+
+Ho davvero finito. Magari farò cose con Forge.

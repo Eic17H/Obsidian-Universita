@@ -3,7 +3,7 @@ cssclasses:
   - r54
 ---
 ## `ERR` eccessivi
-	
+
 Quando ho un errore del tipo:
 
 ```log
@@ -121,3 +121,51 @@ has_assert_and_satisfy = re.search('{[^}]*[^}a-zA-Z0-9_]assert[^}a-zA-        ha
 ```
 
 Non trovo un buon regex per gli identificatori di CVL, ma credo siano quelli.
+
+## Più regole
+
+Questa sarà difficile.
+
+Se io ho due regole nella stessa `.spec`, se esiste `satisfy` da qualche parte nel file, fa la disgiunzione tra le regole. Non è ciò che voglio.
+
+Io nel parser vedo:
+
+```Python
+# Save result
+if has_satisfy:
+	is_positive = is_verified_once  # existential → disjunctive over instantiations
+else:
+	is_positive = no_errors_found(log.stdout) and not is_violated
+```
+
+Secondo me è sbagliato.
+
+In ciò che il parser legge c'è questo:
+
+```log
+Violated: candep_2-Satisfy_lastReverted_(candep_spec_11_5)
+Verified: candep_1
+```
+
+Ed effettivamente se io metto:
+
+```Python
+# Save result
+if False:
+	is_positive = is_verified_once  # existential → disjunctive over instantiations
+else:
+	is_positive = no_errors_found(log.stdout) and not is_violated
+```
+
+La cosa che mi preoccupa adesso è: cambia qualcosa?
+
+Devo girare tutti i test presenti nel contratto che hanno satisfy e vedere se cambia qualcosa.
+
+Sono solo quattro. Sembra. In realtà non lo posso sapere davvero finché non elimino tutte le cartelle `.certora_internal` per sicurezza. Ci sono:
+
+- **deposit-precision-strict** di AMM
+- **deposit-precision** di AMM
+- **foo** di Template
+- **candep** di Zerotoken Bet
+
+E in realtà neanche. AMM ha la parola in un commento. C'è solo da controllare Template. Ma neanche lo controllerei lol. Sto bene così.

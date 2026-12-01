@@ -618,3 +618,34 @@ Mettere commenti:
 - **wd-transfer-to-owner**
 
 E poi ho finito. Tranne che, ovviamente, Forge. Forge. Ci va ancora Forge. Figo però.
+
+---
+
+Ok le modifiche non erano molto complesse. Ora eseguo tutti i test e fine.
+
+Su **wd-full-balance** non sono sicuro se è un errore della ground truth o di Certora, quindi non metto il commento.
+
+Allora, l'idea per i metodi variabili è questa.
+
+```Solidity
+if (choice == 0) {
+	(ran,) = address(this).delegatecall(abi.encodeWithSignature("donate()"));
+} else if (choice == 1) {
+	(ran,) = address(this).delegatecall(abi.encodeWithSignature("withdraw()"));
+	if(!ran) (ran,) = address(this).delegatecall(abi.encodeWithSignature("withdraw(address)", user_));
+} else if (choice == 2) {
+	(ran,) = address(this).delegatecall(abi.encodeWithSignature("reclaim()"));
+} else if (choice == 3) {
+	(ran,) = address(this).delegatecall(abi.encodeWithSignature("setOwner()", newOwner_));
+} else if (choice == 4) {
+	(ran,) = address(this).delegatecall(abi.encodeWithSignature("setGoal(uint)", amount_));
+} else if (choice == 5) {
+	(ran,) = address(this).delegatecall(abi.encodeWithSignature("clawback()"));
+} else {
+	require(false);
+}
+```
+
+Idea di DeepSeek si intende. Il problema è che dà negativo. A quanto pare è perché a SolCMC non piace `delegatecall` e fa havoc.
+
+Ok, ho sprecato un bel po' di tempo.

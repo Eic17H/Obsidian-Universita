@@ -64,3 +64,32 @@ Vediamo vediamo vediamo.
 Ho finito VW (tranne Foundry), ho finito Escrow, ho finito HTLC. Mancano Bet e Crowdfund.
 
 Adesso farò Bet e Crowdfund, questi giorni faccio Forge. Così almeno la PR è fatta.
+
+## 1 dicembre
+
+Ho finito tutto. Tutte le cose normali.
+
+Stasera aggiungo i commenti a Crowdfund. Poi ricontrollo le cartelle di tutti tranne Bet perché l'ho appena fatto. E poi faccio Forge.
+
+Ho usato la cosa di assert+satisfy per Bet. Per Bet, che sembrava il più sempliciotto. Interessante.
+
+La pull request dovrà avere un titolo. Vedo che gli standard sono bassi, quindi non mi impegno molto.
+
+> Update five use cases (Bet, Crowdfund, Escrow, HTLC, Vesting Wallet) and fix handling of `satisfy` statements and specs with multiple rules for Certora.
+
+Che poi ho lavorato anche a tutti quegli altri contratti:
+
+- Bank
+- Call Wrapper
+- Lottery
+- Deposit (ETH)
+- Deposit (ERC20)
+
+Direi che faccio una PR per ciascuno, non li porto a termine come gli altri cinque. Anche perché adesso devo fare la tesi. Domani controllo cosa c'è da fare e dire su quelli.
+
+Altri test da eseguire perché cambia il tipo:
+- Crowdfund: qualche proprietà per v6 con Certora, non so se si può fixare.
+
+Sì ok dopo un'ora sprecata, no non posso fare una cosa che gira codice diverso a seconda della signature del metodo.
+
+Adesso giro i test, se ho voglia domani giro quelli che richiedono di modificare il file. Poi domani faccio anche Forge. E poi PR.
