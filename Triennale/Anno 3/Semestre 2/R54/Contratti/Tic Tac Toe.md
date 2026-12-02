@@ -173,8 +173,6 @@ Che versioni si possono fare? Che proprietà può avere? Avevo pensato a una lis
 31. **board-changes-after-play**: One of the nine slots on the board must change after a play method.
 32. **board-only-three-values**: Only three unique values can be present on the board.
 
-
-
 Sono tantissime. Faccio poche versioni, e segno quali proprietà vïola:
 1. Conformant to specification.
 2. All methods are reentrant. **7 12 14 16 21 22**
@@ -205,3 +203,9 @@ Come faccio per esempio **win-empties-balance**? Metto una ghost che imposta una
 Non so se farò molti test. Magari per staccare da SRW.
 
 Non ci farò molto, il grosso è già fatto. Farò la PR e fine, secondo me la accetta.
+
+Ho fatto fino alla versione 9, un'altra volta faccio le altre, è noioso.
+
+Questi test sono molto lenti.
+
+C'erano anche un paio di problemi nel codice.
