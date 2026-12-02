@@ -125,5 +125,6 @@ Voglio fare un contratto che è letteralmente solo tris.
 - Bal not incr after join phase
 - Bal not decr before end phase
 
+Sono davvero tante. E che versioni farei?
 
-
+- 
