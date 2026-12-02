@@ -101,4 +101,29 @@ Voglio fare un contratto che è letteralmente solo tris.
 - Poi con una macchina di stati si fa a turno normale.
 - In caso di pareggio, tutti i soldi vengono restituiti. Altrimenti vanno tutti al vincitore.
 
-È una grande cazzata. Ma mi fa molto ridere. Ti prego.
+È una grande cazzata. Ma mi fa molto ridere. Ti prego. Che proprietà avrebbe?
+- Can win
+- Can lose
+- Can tie
+- Correct win
+- Correct lose
+- Correct tie
+- Win pays
+- Win pays winner
+- Win pays winner fairly
+- Win pays only winner
+- Win empties balance
+- Tie pays
+- Tie pays winner
+- Tie pays winner fairly
+- Tie pays loser
+- Tie pays loser fairly
+- Tie pays owner
+- Tie pays owner fairly
+- Tie pays only participants
+- Tie empties balance
+- Bal not incr after join phase
+- Bal not decr before end phase
+
+
+
