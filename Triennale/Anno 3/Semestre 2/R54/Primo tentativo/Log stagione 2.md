@@ -124,7 +124,15 @@ Voglio fare un contratto che è letteralmente solo tris.
 - Tie empties balance
 - Bal not incr after join phase
 - Bal not decr before end phase
+- Respect turns
+- Only players play
+- Player circle can play
+- Player cross can play
 
 Sono davvero tante. E che versioni farei?
 
-- 
+- Players don't have to take turns
+- Anyone can play
+- Funds sent to wrong address
+
+Potrei fare una partita a poker con questa cosa? Ti direi anche di sì. Che figo. Forse Uno è più facile. No ma non ci penso neanche per sogno, non ho neanche modo di giocarci poi.
