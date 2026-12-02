@@ -135,4 +135,4 @@ Sono davvero tante. E che versioni farei?
 - Anyone can play
 - Funds sent to wrong address
 
-Potrei fare una partita a poker con questa cosa? Ti direi anche di sì. Che figo. Forse Uno è più facile. No ma non ci penso neanche per sogno, non ho neanche modo di giocarci poi.
+Potrei fare una partita a poker con questa cosa? Ti direi anche di sì. Che figo. Forse Uno è più facile. No ma non ci penso neanche per sogno, non ho neanche modo di giocarci poi. Va bene tris.
