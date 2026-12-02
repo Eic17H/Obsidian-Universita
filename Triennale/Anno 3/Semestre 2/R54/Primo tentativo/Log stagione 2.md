@@ -93,3 +93,12 @@ Altri test da eseguire perché cambia il tipo:
 Sì ok dopo un'ora sprecata, no non posso fare una cosa che gira codice diverso a seconda della signature del metodo.
 
 Adesso giro i test, se ho voglia domani giro quelli che richiedono di modificare il file. Poi domani faccio anche Forge. E poi PR.
+
+Voglio fare un contratto che è letteralmente solo tris.
+- Il proprietario costruisce il contratto con la possibilità di pagare.
+- Un giocatore si unisce alla partita e decide se essere cerchio o croce e se mettere soldi.
+- Un altro giocatore si unisce e prende quello che si prende, paga quanto vuole.
+- Poi con una macchina di stati si fa a turno normale.
+- In caso di pareggio, tutti i soldi vengono restituiti. Altrimenti vanno tutti al vincitore.
+
+È una grande cazzata. Ma mi fa molto ridere. Ti prego.
