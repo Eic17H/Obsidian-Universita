@@ -649,3 +649,7 @@ if (choice == 0) {
 Idea di DeepSeek si intende. Il problema è che dà negativo. A quanto pare è perché a SolCMC non piace `delegatecall` e fa havoc.
 
 Ok, ho sprecato un bel po' di tempo.
+
+---
+
+Importante! Devo cambiare la ground truth. **exists-unique-donation-change** dovrebbe avere la motivazione di **donation-inc-onlyif-donate**.

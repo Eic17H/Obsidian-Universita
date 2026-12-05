@@ -193,3 +193,117 @@ Non so se mi conviene invece farla con `release()` invece di `releasable()`.
 Così Forge *trova* controesempi, ma mi pare che Bartoletti avesse detto che con Forge *scrivo* controesempi. Sicuramente quello che ho scritto ha senso, ma magari potrei direttamente dare io il valore ai parametri anziché farli fuzzare.
 
 Devo ricordarmi che un test è per una versione, quindi non devo preoccuparmi di tutti i possibili tipi eccetera.
+
+## Farlo per i contratti
+
+Comincio dalle proprietà che sono false nella v1 di ciascun contratto.
+
+Crowdfund:
+- **donate-not-revert**: overflow di `donation`
+- **donation-dec-onlyif-reclaim**: rientranza di `reclaim` e `withdraw`
+- **donation-inc-onlyif-donate**: rientranza di `donate` da due mittenti
+- **exists-unique-donation-change**: rientranza di `donate` da due mittenti, o `donate` con valore `0`
+- **no-deadlock**: il mittente non ha `receive`
+- **no-receive-after-deadline**: inviare tramite `receive`
+- **owner-only-recv**: normale chiamata a `reclaim`
+- **reclaim-even-if-msgvalue**: autoesplicativo
+- **reclaim-not-revert**: mittente senza `receive`
+- **reclaim-own-funds**: redirezione
+- **wd-empties-balance**: invio di soldi durante `withdraw`
+- **wd-full-balance**: proprietario redirige
+- **wd-not-revert**: proprietario senza `receive`
+- **wd-transfer-to-owner**: proprietario redirige
+
+Per i controesempi di tipo "redirige" o "non riceve", posso chiamare il costruttore o certi metodi prankando da questi contratti:
+
+```Solidity
+contract NoReceive {
+	receive() {
+		require(false);
+	}
+}
+```
+
+```Solidity
+contract Redirect {
+	address owner;
+	receive() {
+		owner.call{value: msg.value}("");
+	}
+}
+```
+
+
+Devo invece vedere come fare la rientranza.
+
+Ok a quanto pare non l'avevo capita bene. Quello che significa davvero è che io posso avere un contratto che. Allora metti che io ho il mio contratto questo qua:
+
+```Solidity
+contract Vittima {
+	mapping(address => bool) ricevuto;
+	
+	function ricevi() public payable {
+		require(!ricevuto[msg.sender]);
+		(bool success,) = msg.sender.call{value = 1};
+		require(success);
+	}
+}
+```
+
+Quel `call` chiama un metodo del mittente. Diciamo che il mio mittente è quello:
+
+```Solidity
+contract Colpevole {
+	uint facendo;
+	receive() public payable {
+		require(facendo < 3);
+		facendo += 1;
+		(bool success,) = msg.sender.ricevi();
+		require(success);
+		facendo -= 1;
+	}
+}
+```
+
+Adesso `Vittima.ricevi()`, se chiamata da `Colpevole`, è ricorsiva. questa è la rientranza.
+
+Quindi quando dico "rientranza di `reclaim` e `withdraw`" intendo che il proprietario quando riceve soldi da `withdraw`... No, non ha senso. L'idea è che il proprietario fa una chiamata a un altro contratto che chiama `reclaim`, quindi sarebbe:
+```Solidity
+Proprietario.frega() {
+	Crowdfund.withdraw() {
+		Proprietario.receive() {
+			Terzo.frega() {
+				Crowdfund.reclaim() {
+					Terzo.receive() {
+						require(true);
+					}
+				}
+			}
+		}
+	}
+}
+```
+
+E invece no, perché hanno require diverse. Quello che invece dovrei fare è `donate` al posto di `withdraw`.
+
+---
+
+Quindi faccio:
+
+```Solidity
+contract Counterexample {
+	
+	constructor() public {
+	}
+	
+	receive() public payable {
+		bool (success,) = msg.sender.donate{value: address(this).balance}("");
+		require(success);
+	}
+	
+	function dothing(address a) {
+		bool (success,) = a.withdraw();
+		require(success);
+	}
+}
+```

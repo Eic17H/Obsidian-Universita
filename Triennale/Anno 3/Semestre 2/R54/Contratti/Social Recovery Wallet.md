@@ -936,3 +936,193 @@ Poi dal tablet dopo che rifaccio le proprietà vedo anche come frasarlo meglio e
 Siamo arrivati a 19 versioni.
 
 Ok problemino ne devo togliere due, se manca un metodo l'iniezione postghost si arrende e l'esecuzione in batch non parte neanche per le altre versioni.
+
+---
+Io adesso sono un po' preoccupato. Ci sono le stesse condizioni che richiedono la cosa interessante con l'hashing e di usare assert e satisfy anche nella nuova versione? O mettendo in ordine le proprietà non ci sono più?
+
+Quella dell'hashing, che è quella che mi interessa di più, era **recov-succeeds**:
+
+> if a number of guardians greater than or equal to the threshold have participated in the same recovery round, and selected the same new owner, then `executeRecovery()` will succeed and `owner == newOwner`.
+
+Sì. C'è ancora, sotto forma di **recov-can-happen**:
+
+> If `supportRecovery()` was called successfully at least the number of times specified by the `threshold` parameter of the constructor and `cancelRecovery()` wasn't called, then the address that behaves as the owner must be different before and after the call to `executeRecovery()`.
+
+Tecnicamente è leggermente diversa, ma funziona comunque.
+
+Tecnicamente non la posso implementare davvero. Sarebbe troppo computazionalmente complesso chiamare davvero `supportRecovery()` tante volte con tanti indirizzi diversi, quindi mi dovrò di nuovo affidare a una variabile, che prima era la struct `guardianToRecovery`, adesso è `supportingGuardians` e `supportingGuardianCount`.
+
+Detto che potrei renderle interne, e questo mi impedirebbe di leggerle da Certora. Ma eviterò, eviterò per la mia sanità mentale.
+
+Oppure. Oppure potrei forse fare dei metodi getter che funzionano solo se chiamati dal proprietario. No no no no no.
+
+Quindi come dovrei fare questo test questa volta? Prendiamo il codice vecchio.
+
+```CVL
+// if a number of guardians greater than or equal to the threshold
+// have participated in the same recovery round, and selected the same new owner,
+// then `executeRecovery()` will succeed and `owner == newOwner`.
+
+// Iterations capped at 64 to avoid stack overflow
+/// @custom:run certoraRun versions/SocialRecoveryWallet_v1.sol:Wallet --verify Wallet:certora/recov-succeeds.spec --loop_iter 64 --optimistic_loop
+
+// Batch execution of the test yields FP! for v4 and v10, individual execution yields TN
+
+rule recov_succeeds {
+
+    address newOwner;
+    address[] guardianList;
+    env e;
+
+    require e.msg.value == 0;
+
+    // modifier onlyInRecovery
+    require currentContract.inRecovery;
+
+    // line 112 in v1
+    require guardianList.length >= currentContract.threshold;
+
+    // Certora iteration cap
+    require guardianList.length < 64;
+    
+    // lines 115-121 in v1
+    require forall uint256 i .
+        i < guardianList.length =>
+            currentContract.guardianToRecovery[guardianList[i]].recoveryRound == currentContract.currRecoveryRound
+        && currentContract.guardianToRecovery[guardianList[i]].proposedOwner == newOwner
+        && !currentContract.guardianToRecovery[guardianList[i]].usedInExecuteRecovery
+        && to_mathint(guardianList[i]) < 2^160 // cap address value to avoid addresses being rejected
+        ;
+    
+    
+    // avoid duplicate guardians
+    require forall uint256 i .
+        forall uint256 j .
+            i < guardianList.length && j < guardianList.length
+            && i != j
+            => guardianList[i] != guardianList[j]
+        ;
+
+    storage initial = lastStorage;
+    
+    // Find a sender that doesn't make the method revert
+    method f;
+    calldataarg args;
+    require f.selector == sig:supportRecovery(address).selector;
+    f@withrevert(e,args);
+    require !lastReverted;
+    // Whether the sender is a guardian can't be checked directly by reading isGuardian[]
+    // because keccak256(abi.encodePacked()) can't be replicated in Certora.
+
+
+    executeRecovery@withrevert(e, newOwner, guardianList) at initial;
+
+    assert !lastReverted;
+    assert currentContract.owner == newOwner;
+    assert currentContract._recovered;
+}
+
+/* certora.py doesn't allow this, but it would solve the false positive on v14
+// If supportRecovery always reverted, the other rule would be satisfied vacuously
+rule exists_sender_not_revert {
+    env e;
+    method f;
+    calldataarg args;
+    require f.selector == sig:supportRecovery(address).selector;
+    f@withrevert(e,args);
+    satisfy !lastReverted;
+}
+//*/
+```
+
+E ora lo devo modificare
+
+```CVL
+// If `supportRecovery()` was called successfully
+// at least the number of times specified by the `threshold` parameter of the constructor
+// and `cancelRecovery()` wasn't called,
+// then the address that behaves as the owner
+// must be different before and after the call to `executeRecovery()`.
+
+// Iterations capped at 64 to avoid stack overflow
+/// @custom:run certoraRun versions/SocialRecoveryWallet_v1.sol:Wallet --verify Wallet:certora/recov-succeeds.spec --loop_iter 64 --optimistic_loop
+
+rule recov_can_happen {
+
+    address newOwner;
+    address[] guardianList;
+    env e;
+
+    require e.msg.value == 0;
+
+    // modifier onlyInRecovery
+    require currentContract.inRecovery;
+
+    // line 112 in v1
+    require guardianList.length >= currentContract.guardianThreshold;
+
+    // Certora iteration cap
+    require guardianList.length < 64;
+    
+    // lines 115-121 in v1
+    require forall uint256 i .
+        i < guardianList.length =>
+            currentContract.supportingGuardians[guardianList[i]] == currentContract.round
+        && currentContract.proposedOwner[currentContract.round] == newOwner
+        && to_mathint(guardianList[i]) < 2^160 // cap address value to avoid addresses being rejected
+        ;
+    
+    
+    // avoid duplicate guardians
+    require forall uint256 i .
+        forall uint256 j .
+            i < guardianList.length && j < guardianList.length
+            && i != j
+            => guardianList[i] != guardianList[j]
+        ;
+
+    storage initial = lastStorage;
+    
+    // Find a sender that doesn't make the method revert
+    method f;
+    calldataarg args;
+    require f.selector == sig:supportRecovery(address).selector;
+    f@withrevert(e,args);
+    require !lastReverted;
+    // Whether the sender is a guardian can't be checked directly by reading isGuardian[]
+    // because keccak256(abi.encodePacked()) can't be replicated in Certora.
+
+
+    executeRecovery@withrevert(e, newOwner, guardianList) at initial;
+
+    assert !lastReverted;
+    
+    // TODO: find owner address from call success/revert
+}
+
+// If supportRecovery always reverted, the other rule would be satisfied vacuously
+rule exists_sender_not_revert {
+    env e;
+    method f;
+    calldataarg args;
+    require f.selector == sig:supportRecovery(address).selector;
+    f@withrevert(e,args);
+    satisfy !lastReverted;
+}
+```
+
+Dovrebbe andare bene così, oltre al fatto che devo applicare la stessa logica dei filtri degli indirizzi al proprietario.
+
+Il problema è che devo formulare meglio la proprietà in inglese. Io voglio essenzialmente che:
+
+- Esista un modo di fare la recovery
+- Va bene se la recovery reverta quando non sono soddisfatte le precondizioni
+
+Lo voglio esprimere in una singola "frase" in inglese.
+
+> If enough guardians agree on the same new owner, and the recovery wasn't canceled, `executeRecovery` will succeed and the address that behaves as the owner will change.
+
+Direi che è un po' meglio. Perché così elimino "support not revert" dall'antecedente.
+
+Ora quello che devo fare è scriverlo in modo figo per dirlo al professore, così si mette nella tesi.
+
