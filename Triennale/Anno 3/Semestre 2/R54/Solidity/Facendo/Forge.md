@@ -77,6 +77,10 @@ Ci sono diversi tipi di cheat che modificano cose diverse. Per mia utilità pers
 `assume(bool)` è come `require`.
 
 `assumeNotRevert()` è come `require(!nextReverted)`, nel senso che si applica alla revert della chiamata che avviene dopo.
+
+#### Bilanci
+
+`deal(uint)` è come `/give`.
 ## Provando
 
 Come lo posso fare per [[Vesting Wallet]]?

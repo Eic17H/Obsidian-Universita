@@ -760,3 +760,48 @@ Comincio una lista:
 Per invece reclaim. Che ridere. Ho chiesto a DeepSeek. Ha detto che non si può fare, poi è andato in loop di spiegarmi perché non si può fare, rendersi conto che si può fare, e fidarsi del no iniziale e provare a dimostrare che non si può fare. [Link alla chat](https://chat.deepseek.com/share/qjssjlgv8xsk3aspy5).
 
 Comunque l'idea è proprio di fare quello. Appunto si chiama rientranza perché esce e rientra.
+
+Vediamo come lo potrei fare allora.
+
+```Solidity
+import {Test} from "forge-std/Test.sol";
+import {Crowdfund} from "../versions/Crowdfund_v1.sol"
+
+contract ReclaimReentrancy is Test {
+	contract B {
+		constructor() payable {
+		}
+		
+		receive() payable {
+		}
+		
+		function donate(address c) {
+			(bool succ,) = c.donate{value: address(this).balance}("");
+			require(succ);
+		}
+		
+		function counterexample(address c) {
+			(bool succ,) = c.reclaim();
+			require(succ);
+		}
+	}
+	
+	contract A {
+		B b;
+		
+		constructor() public payable {
+			b = new B{value: address(this).balance/2}();
+		}
+		
+		receive() public payable {
+			(bool succ,) = b.counterexample(msg.sender);
+			require(succ);
+		}
+		
+		function counterexample(address c) {
+			(bool succ,) = c.reclaim();
+			require(succ);
+		}
+	}
+}
+```
