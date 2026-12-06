@@ -430,3 +430,40 @@ function invariant() public view {
 	assert (betAmount[0] < targetScore || betAmount[1] < targetScore);
 }
 ```
+
+---
+
+Ho caricato tutto su GitHub, alcune versioni le ho tolte in favore di altre. Pari o dispari e morra cinese ci sono. Le proprietà in realtà non bastano per descrivere bene il contrasto mi sa, ma non ci voglio mettere troppo impegno, è il contratto meme.
+
+Non farò Forge per questo contratto. Secondo me basta così. È simpatico, al mio successore piacerà, e tecnicamente ha senso come contratto visto che sono comunque scommesse.
+
+Ah già, devo fare la descrizione del contratto e rifare la descrizione delle proprietà.
+
+---
+
+Pensiamo alla descrizione del contratto. Prenderò come esempio Wikipedia e gli altri contratti.
+
+> The contract involves two players. In each round, each player calls the `bet` method to play a number from one to five (with zero counting as one) and try to guess the sum of both players' hands. After the construction of the contract, two players can join by playing, after which no other address can play.
+> The players can bet funds by paying the `bet` methods. If a player bets more funds than the other player, the excess is sent back at the end of the game and isn't part of their final bet. The bet of both players is sent to the winner.
+> At construction, a target score is specified. After each round, if both players' prediction isn't the same, the player with the correct prediction is awarded an amount of points equal to their prediction. The winner is the first player that reaches or surpasses the target score.
+> At construction, a timeout length is specified. If that amount of time has passed since a player's last action, that player can't play anymore, and the game ends with the other player winning.
+
+Diciamo che va bene.
+
+- **bet-not-score-same-prediction**: If both players played the same prediction, neither scores points.
+- **bet-not-score-wrong-prediction**: If a player's prediction is wrong, they don't score points.
+- **bet-score**: The correct prediction awards points, if both players didn't play the same prediction.
+- **can-play**: If the game hasn't ended, and the player hasn't already played during this round, and the player hasn't timed out, and the hand played is at most 5, `bet` won't revert.
+- **can-win-0**: The state `Winner.PLAYER0` is reachable.
+- **can-win-1**: The state `Winner.PLAYER1` is reachable.
+- **cannot-play-end**: If the game has ended, `bet` will revert.
+- **cannot-play-five**: If the hand played is more than 5, `bet` will revert.
+- **cannot-play-round**: If the sender has already played during this round, `bet` will revert.
+- **cannot-play-timeout**: If the player has timed out, `bet` will revert.
+- **no-tie**: The players can't both have a score above the target.
+- **pay-loser-fairly**: The loser corresponding to the state is paid the excess bet if their bet is greater than the winner's bet.
+- **pay-winner-fairly**: The winner corresponding to the state is paid the correct amount.
+- **win-timeout**: A timeout correctly identifies the winner of the game.
+- **win-score**: The score correctly identifies the winner of the game
+
+Ah va già bene. Se il mio successore vorrò scriverle meglio faccia pure.

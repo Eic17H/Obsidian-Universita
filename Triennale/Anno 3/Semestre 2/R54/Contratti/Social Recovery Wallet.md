@@ -1126,3 +1126,12 @@ Direi che è un po' meglio. Perché così elimino "support not revert" dall'ante
 
 Ora quello che devo fare è scriverlo in modo figo per dirlo al professore, così si mette nella tesi.
 
+Forse però potrei fare:
+
+> If enough addresses that behave as guardians (as specified by the threshold) agree on the same new owner, they have a way to make that address behave as the owner by calling `executeRecovery`.
+
+E invece per la versione **-variable**;
+
+> If enough guardians saved in `guardianHashList` (as specified by the threshold) agree on the same new owner, they have a way to change `owner` to their address by calling `executeRecovery`.
+
+Credo, mi sembra, credo, che così vada incontrovertibilmente bene. E mi accontento onestamente.

@@ -209,3 +209,15 @@ Ho fatto fino alla versione 9, un'altra volta faccio le altre, è noioso.
 Questi test sono molto lenti.
 
 C'erano anche un paio di problemi nel codice.
+
+---
+
+Rimangono da fare la descrizione del contratto e le descrizioni delle proprietà.
+
+> This contract allows two players to play tic tac toe.
+> At construction, a player can join as either the nought or the cross player by calling either `joinCircl` or `joinCross`, after which another player can join as the other role.
+> The players take turns playing, starting from the nought player, by calling `playCircl` and `playCross` with the coordinates (from 1 to 3) of a blank space of the grid.
+> A player wins by placing their symbol on three spaces in a row (either horizontal, vertical or diagonal). The game ends in a tie if all the spaces have been filled but no player has won.
+> At construction, the owner can send funds to the contract, and those funds will be awarded to the winner. When they join, the players can send funds. If the game ends in a tie, all players receive their funds back, otherwise the winner receives the funds sent by both players and the owner. Any excess funds are sent to the owner.
+
+Le descrizioni in realtà andavano già bene.

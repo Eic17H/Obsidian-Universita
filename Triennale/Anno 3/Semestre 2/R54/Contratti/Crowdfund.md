@@ -653,3 +653,110 @@ Ok, ho sprecato un bel po' di tempo.
 ---
 
 Importante! Devo cambiare la ground truth. **exists-unique-donation-change** dovrebbe avere la motivazione di **donation-inc-onlyif-donate**.
+
+---
+
+La cosa meno noiosa che mi rimane da fare è proprio Forge, vediamo questo Forge con l'aiuto di DeepSeek (perché non ho il computer a disposizione e non posso girare Forge).
+
+```Solidity
+contract B {
+	constructor() public payable {
+	}
+	
+	receive() public payable {
+	}
+	
+	function counterexample(address c) {
+		(bool succ,) = c.donate{value: address(this).balance}();
+		require(succ);
+	}
+}
+
+contract A {
+	B b;
+	
+	constructor() public payable {
+		b = new B{value: address(this).balance/2}();
+	}
+	
+	receive() public payable {
+		(bool succ,) = b.counterexample(msg.sender);
+		require(succ);
+	}
+	
+	function counterexample(address c) {
+		(bool succ,) = c.reclaim();
+		require(succ);
+	}
+}
+
+
+contract BalincTest is Test {
+	function setUp() public {
+	}
+	
+	function test_balinc() {
+		Crowdfund c = new Crowdfund();
+		A a = new A();
+		address b = address(a.b);
+		vm.deal(address(a), 100);
+		a.counterexample(address(c));
+	}
+}
+```
+
+Secondo DeepSeek, questo è sbagliato. Ho sbagliato certi parametri, ma soprattuto è sbagliato concettualmente.
+
+Ok certo non ho capito niente. Perché `reclaim()` è una cosa stupida.
+
+E come fai a farla rientrante scusami? Secondo me non si può fare.
+
+Guardiamo bene le require:
+
+```Solidity
+function donate() public payable {
+	require (block.number <= end_donate);
+}
+
+function withdraw() public {
+	require (block.number > end_donate);
+	require (address(this).balance >= goal);
+}
+
+function reclaim() public { 
+	require (block.number > end_donate);
+	require (address(this).balance < goal);
+	require (donation[msg.sender] > 0);
+}
+```
+
+Vediamola come tabella:
+
+
+| Tempo scaduto | Goal raggiunto | Ha donato | Possibile  |
+| :-----------: | :------------: | :-------: | :--------: |
+|      No       |       No       |    No     |  `donate`  |
+|       ^       |       ^        |    Sì     |     ^      |
+|       ^       |       Sì       |    No     |     ^      |
+|       ^       |       ^        |    Sì     |     ^      |
+|      Sì       |       No       |    No     |            |
+|       ^       |       ^        |    Sì     | `reclaim`  |
+|       ^       |       Sì       |    No     | `withdraw` |
+|       ^       |       ^        |    Sì     |     ^      |
+E allora no. E allora no che no. E allora niente. Perché sono incompatibili tra di loro.
+
+L'unica cosa che può succedere è che io chiami `donate` e tu chiami `donate`, ma comunque no perché a quanto pare deve esserci una chiamata esterna perché questo succeda.
+
+`reclaim` invece sì che può essere rientrante.
+
+Ok secondo DeepSeek (e ora sono molto d'accordo), non c'è modo di falsificare **donation-inc-onlyif-donate**. SolCMC dà `N`, non `N!`, quindi boh.
+
+Mi sa tanto che devo correggere la ground truth.
+
+Comincio una lista:
+
+- **donation-inc-onlyif-donate**: Nessun controesempio, correggere ground truth.
+
+Per invece reclaim. Che ridere. Ho chiesto a DeepSeek. Ha detto che non si può fare, poi è andato in loop di spiegarmi perché non si può fare, rendersi conto che si può fare, e fidarsi del no iniziale e provare a dimostrare che non si può fare. [Link alla chat](https://chat.deepseek.com/share/qjssjlgv8xsk3aspy5).
+
+Comunque l'idea è proprio di fare quello. Appunto si chiama rientranza perché esce e rientra.
