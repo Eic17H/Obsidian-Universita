@@ -147,4 +147,4 @@ Non sarebbe male invece magari includere il valore della ground truth coi non de
 
 L'altra cosa che probabilmente non so fare è rimettere le footnote.
 
-Prima di parlare di queste cose devo vedere bene se 
+Prima di parlare di queste cose devo vedere bene cosa fa il mio `creaReadme` e tenerlo in considerazione. Magari propongo anche di rifare i Makefile.
