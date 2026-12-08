@@ -60,3 +60,45 @@ Ahh è sbagliato il parser. Perché io ho una `rule` col nome della proprietà, 
 Fatto quello, giro tutti i test Certora e ho finito con Bet.
 
 Ho davvero finito. Magari farò cose con Forge.
+
+---
+
+Cose da fare con Forge:
+
+- v10 **ab-gte0**: `timeout` sets A's balance to -1.
+- v10 **ab-lte2**: `win` sets A's balance to 3.
+- v10 **bb-gte0**: `timeout` sets B's balance to -1.
+- v10 **bb-lte2**: `win` sets B's balance to 3.
+- v10 **candep**: B's balance and the contract's balance change incorrectly when `deposit` is called.
+- v10 **cannotdep**: `deposit` can be called multiple times without reverting.
+- v10 **cb-gte0**: `timeout` sets the contract's balance to -1.
+- v10 **cb-lte2**: `win` sets the contract's balance to 3.
+- v2 **ab-lte2**: B can deposit more than once, so A can win more than two tokens.
+- v2 **bb-gte0**: B can deposit more than once, but only starts with one token.
+- v2 **cannotdep**: B can deposit regardless of the amount of owned tokens.
+- v2 **cb-lte2**: B can deposit more than once.
+- v3 **ab-gte0**: A can deposit.
+- v3 **bb-lte2**: A can deposit, so B can win more than two tokens.
+- v3 **candep**: B can't deposit if A has deposited.
+- v4 **candep**: B cannot deposit.
+- v5 **cb-gte0**: The contract sends the whole balance to A and then sends the same amount to B.
+- v6 **candep**: All methods always revert.
+- v8 **candep**: All methods do nothing.
+
+Magari raggruppo per versione e poi cambio solo l'assert:
+
+- v2: B deposita un paio di volte e poi A vince.
+- v3: A deposita, poi B prova a depositare.
+- v3: A deposita, poi B vince.
+- v4: B prova a depositare.
+- v5: si gioca normalmente e vince chiunque.
+- v6, v8: B prova a depositare.
+- v10:
+	- timeout per A
+	- timeout per B
+	- vince A
+	- vince B
+	- B deposita più volte
+	- boh qualcosa con deposit
+
+Prima o poi li farò.

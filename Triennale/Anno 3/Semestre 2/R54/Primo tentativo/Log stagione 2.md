@@ -148,3 +148,50 @@ Non sarebbe male invece magari includere il valore della ground truth coi non de
 L'altra cosa che probabilmente non so fare è rimettere le footnote.
 
 Prima di parlare di queste cose devo vedere bene cosa fa il mio `creaReadme` e tenerlo in considerazione. Magari propongo anche di rifare i Makefile.
+
+## 8 Novembre
+
+* Escrow: finito tutto + forge
+* Crowdfund: finito tutto + forge
+* Bet: finito tutto, non ha falsi in v1
+* Vesting Wallet: finito tutto? + forge
+* HTLC: finito tutto?
+
+HTLC mi sembra ok, c'è da vedere la ground truth ma in questo momento non posso.
+
+Per completismo, se proprio voglio fare Forge per Bet, potrei vedere i falsi nelle altre versioni.
+
+Poi ovviamente quando riavrò un computer dovrò girare questi test e vedere se sono giusti.
+
+Mi rendo conto che probabilmente `vm.deal` non funziona se il contratto è un `NoReceive` o un `Redirector`. Probabilmente dovrei aggiungere un metodo pagabile.
+
+Ora rimangono da fare i controesempi per tutte le versioni, non solo v1. E mi sa che li devo fare. Ma forse è meglio se li faccio dopo aver controllato che i miei girino, e correggerli con questa nuova classe:
+
+```Solidity
+contract Selfdestructor {
+	constructor() payable {}
+	function destroy(address payable target) public {
+		selfdestruct(target);
+	}
+}
+```
+
+E poi ho anche fatto una cosa stupida, non c'è bisogno di usare `vm.deal` su quei contratti. Basta farlo su `this` e poi costruire i contratti pagando. Ovviamente rendendo i costruttori pagabili.
+
+Vorrei vedere se posso ereditare inline da più contratti. Nel senso che se voglio fare un contratto che eredita da Redirector e da Selfdestructor, vorrei poter fare `(Contract is Redirector is Selfdestructor) a = new ...` new cosa? Non credo perché sarebbe esteticamente brutto, non avrebbe senso fare una cosa del genere senza che sia leggibile.
+
+Vediamo quindi cosa devo fare con Forge.
+
+Crowdfund:
+
+(avevo incollato tutta la lista qui ma la tolgo)
+
+Eh sono tanti. Forse troppi. Sono tipo 50. Ok che alcuni saranno già fatti, ma alcuni. Li raggruppo in categorie:
+
+- Rientranza
+- Chiamata esterna reverta
+- Non ha neanche tutto questo granché di senso farlo
+
+Il peggio è che non ho capito se ho capito. L'unica cosa che cambierebbe è che tutti i booleani nei miei assert andrebbero negati.
+
+Sto anche notando adesso che VSCode nel browser ha un "terminale". Credo sia un computer da remoto. Hai due opzioni, immagino abbia un massimo mensile di utilizzo come Copilot. Il problema è che sono in mezzo al nulla e non prende.

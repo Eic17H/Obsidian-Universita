@@ -236,3 +236,31 @@ contract EscrowTest is Test {
 	}
 }
 ```
+
+---
+
+Vediamo i falsi da fare con Forge:
+
+  
+- v5 **arbitrate-send**: The arbitrate sends ETH to the seller rather than the to arbiter.
+- v2 **auth-in-agree**: An arbitrate, where the arbiter can perform actions, can happen in any state.
+- v8 **auth-in-agree**: Only the arbiter can open disputes in the Agree state.
+- v13 **auth-in-agree**: `redeem` requires `AGREE` state but does not require a specific sender.
+- v14 **auth-in-agree**: `redeem` requires `AGREE` state but does not require a specific sender.
+- v6 **auth-in-dispute**: Anyone can perform actions in the Dispute state.
+- v8 **dispute-if-agree**: Only the arbiter can open disputes.
+- v15 **dispute-if-agree**: Disputes cannot be opened.
+- v7 **dispute-onlyif-agree**: A dispute can be opened in any state other than Dispute.
+- v2 **no-send-in-agree**: An arbitrate, where the arbiter redeems ETH, can happen in any state.
+- v3 **no-send-in-agree**: A redeem, where either the buyer or the seller redeems ETH, can only happen in the Agree state.
+- v12 **no-send-in-agree**: A redeem, where either the buyer or the seller redeems ETH, can only happen in the Agree state.
+- v13 **no-send-in-agree**: A redeem, where either the buyer or the seller redeems ETH, can only happen in the Agree state.
+- v14 **no-send-in-agree**: A redeem, where either the buyer or the seller redeems ETH, can only happen in the Agree state.
+- v4 **recipient-buyer-or-seller**: Anyone can be the recipient of the Redeem call.
+- v9 **recipient-buyer-or-seller**: `redeem` sends the balance to the arbiter, disregarding the `recipient` variable.
+- v12 **recipient-buyer-or-seller**: `redeem` requires the `AGREE` state, where the recipient may not have been set.
+- v14 **recipient-buyer-or-seller**: `redeem` requires the `AGREE` state, where the recipient may not have been set.
+- v4 **redeem-send**: Anyone can redeem the ETH.
+- v9 **redeem-send**: The arbiter redeems the ETH instead of the buyer or the seller.
+
+Sono 20. Diciamo che la maggior parte sono abbastanza semplici.

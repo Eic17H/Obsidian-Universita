@@ -446,3 +446,134 @@ Però questo è molto potente. Certora si rende conto che il contratto può rice
 Direi che ho finito.
 
 Prima di committare devo aggiustare il parser python, perché dà errore una funzione solo per un timeout. O provo a eseguirlo dall'altro computer.
+
+---
+
+Forge. Vediamo le proprietà false in v1:
+
+- **balance-only-increases-on-commit**: rientranza gli invia soldi
+- **contract-balance-is-commit-value**: rientranza gli invia soldi
+- **reveal-transfer**: `Redirector`
+- **reveal-zeroes-balance**: `SendBack`
+- **sent-le-init-bal**: rientranza gli invia soldi
+- **timeout-transfer**: `Redirector`
+- **timeout-zeroes-balance**: `SendBack`
+
+Quelli di tipo **-zeroes-balance** si possono fare con un destinatario di classe `SendBack`:
+
+```Solidity
+contract SendBack {
+	constructor() external {}
+	receive() external payable {
+		msg.sender.call{value: msg.value}("");
+	}
+}
+```
+
+Quindi il solito:
+
+```Solidity
+contract HtlcTest is Test {
+	function setUp() {}
+	
+	function test_balance_only_increases_on_commit() {
+		// in realtà c'è già ed è più elegante dei miei
+		address a;
+		
+	}
+	
+	function test_contract_balance_is_commit_value() {
+		// anche questo c'è già
+	}
+	
+	function test_reveal_transfer() {
+		// c'è già
+	}
+	
+	function test_sent_le_init_bal() {
+		// basta
+	}
+	
+	// ok ci sono già tutti può bastare
+}
+```
+
+Tra l'altro questi che ci sono già usano questa classe (che io rinomino):
+
+```Solidity
+contract Selfdestructor {
+	constructor() payable {}
+	function destroy(address payable target) public {
+		selfdestruct(target);
+	}
+}
+```
+
+Da aggiungere ai miei test, e anche ai miei contratti.
+
+Beh che posso dire. Ho finito. Certamente potrei fare tutti tutti tutti i controesempi, e magari ora lo faccio. Ma non ho voglia.
+
+---
+
+Tutti i falsi:
+
+- v1 **balance-only-increases-on-commit**: The contract can receive ETH when its address is specified in a coinbase transaction or in a `selfdestruct`.
+- v1 **contract-balance-is-commit-value**: The contract can receive ETH when its address is specified in a coinbase transaction or in a `selfdestruct`.
+- v1 **reveal-transfer**: `owner` can be a contract that redirects the funds received from HTLC to another address.
+- v1 **reveal-zeroes-balance**: The contract can receive ETH when its address is specified in a coinbase transaction or in a `selfdestruct`.
+- v1 **sent-le-init-bal**: The contraxt can receive ETH when its address is specified in a coinbase transaction or in a `selfdestruct`.
+- v1 **timeout-transfer**: `verifier` can be a contract that redirects the funds received from HTLC to another address.
+- v1 **timeout-zeroes-balance**: The contract can receive ETH when its address is specified in a coinbase transaction or in a `selfdestruct`.
+- v12 **wrong-preimage-reverts**: `reveal` function may be bribed to change committed `hash`.
+- v13 **verifier-immutable**: `timeout` function may be bribed to change `verifier` address.
+- v14 **owner-immutable**: `reveal` function may be bribed to change `owner` address.
+- v14 **reveal-auth-owner**: `reveal` function may be bribed to change `owner` address
+- v15 **commit-twice-reverts**: `commit` doesn't check `isCommitted`.
+- v17 **commit-auth-owner**: Methods do nothing and don't revert.
+- v17 **commit-minimum**: Methods do nothing and don't revert.
+- v17 **commit-twice-reverts**: Methods do nothing and don't revert.
+- v17 **reveal-auth-owner**: Methods do nothing and don't revert.
+- v17 **reveal-timeout-after-isCommitted**: Methods do nothing and don't revert.
+- v17 **timeout-deadline**: All methods do nothing and don't revert.
+- v17 **wrong-preimage-reverts**: Methods do nothing and don't revert.
+- v18 **commit-twice-reverts**: `isCommitted` is never set.
+- v2 **commit-reverts-if-isCommitted**: Methods don't check `isCommitted`.
+- v2 **commit-twice-reverts**: Methods don't check `isCommitted`.
+- v2 **reveal-timeout-after-isCommitted**: Methods don't check `isCommitted`.
+- v3 **timeout-deadline**: `timeout` can be called one block early.
+- v5 **commit-auth-owner**: `commit` doesn't check the sender.
+- v6 **reveal-auth-owner**: `reveal` doesn't check the sender.
+- v7 **cant-uncommit**: `reveal` and `timeout` reset `isCommitted` to `false`.
+- v8 **wrong-preimage-reverts**: The preimage isn't checked.
+- v9 **commit-minimum**: The value of the `commit` call is not checked.
+
+Sono tutti da fare macchinosamente, sono poco creativi.
+
+Detto che molti sono v17, quindi non so quanto ce ne sia bisogno. Quindi limitandomi a quelli che davvero farei:
+
+- v12 **wrong-preimage-reverts**: `reveal` function may be bribed to change committed `hash`.
+- v13 **verifier-immutable**: `timeout` function may be bribed to change `verifier` address.
+- v14 **owner-immutable**: `reveal` function may be bribed to change `owner` address.
+- v14 **reveal-auth-owner**: `reveal` function may be bribed to change `owner` address
+- v15 **commit-twice-reverts**: `commit` doesn't check `isCommitted`.
+- v3 **timeout-deadline**: `timeout` can be called one block early.
+- v5 **commit-auth-owner**: `commit` doesn't check the sender.
+- v6 **reveal-auth-owner**: `reveal` doesn't check the sender.
+- v7 **cant-uncommit**: `reveal` and `timeout` reset `isCommitted` to `false`.
+- v8 **wrong-preimage-reverts**: The preimage isn't checked.
+- v9 **commit-minimum**: The value of the `commit` call is not checked.
+
+Gli altri sono troppo banali. Strategia per questi:
+
+- Stringa a, invia hash a, stringa b, rivela b con bribe, assert revert
+- Da rivedere come funziona timeout
+- Leggi owner, reveal con bribe, leggi owner, asserteq
+- Leggi owner, fai indirizzo che non è owner, reveal con bribe, assert revert
+- Commit, commit, assert revert
+- Forse neanche vale la pena farla, crea, skip, timeout, assert revert
+- Come l'altra ma senza bribe
+- Come l'altra ma senza bribe
+- Commit, reveal, assert isCommitted
+- Come la prima ma senza bribe
+- Commit con valore sbagliato, assert revert
+

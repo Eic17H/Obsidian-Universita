@@ -280,3 +280,88 @@ contract VestingWalletTest is Test {
 ```
 
 Stessa cosa per **rel-strict-incr**, ma con `assert(r2>r1 && r3>r2)`.
+
+---
+
+Ecco gli altri falsi che posso potenzialmente fare:
+- v11 **rel-le-bal**: Releasable is independent from the total allocation.
+- v2 **rel-le-bal**: Releasable funds is over-approximated
+- v3 **no-start-no-rel**: The whole balance is releasable before the start.
+- v4 **ext-release-rel**: The released amount is half of what it should be.
+- v4 **release-rel**: The released amount is half of what it should be.
+- v5 **benef-only-recv**: Any caller to `release` can receive ETH.
+- v6 **rel-grows-linear**: Releasable grows quadratically
+- v7 **rel-grows-linear**: Releasable is always decreasing.
+- v7 **rel-strict-incr**: Releasable is always decreasing.
+- v8 **exp-all-rel**: No balance is ever releasable.
+- v8 **rel-strict-incr**: No balance is ever releasable.
+- v9 **rel-grows-linear**: In the middle third of the vesting scheme, releasable stops growing.
+- v9 **rel-strict-incr**: In the middle third of the vesting scheme, releasable stops growing.
+
+Molte sono simili. Per esempio **rel-grows-linear** e **rel-strict-incr**. Vediamo quali fare davvero.
+
+- **rel-le-bal**: uguale per v2 e v11
+- **no-start-no-rel**: semplice
+- **(ext-)relase-rel**: non troppo male
+- **benef-only-recv**: semplice
+
+**rel-grows-linear** e **rel-strict-incr** sarebbero identici a v1.
+
+Quindi proviamo:
+
+```Solidity
+// SPDX-License-Identifier: UNLICENSED
+pragma solidity ^0.8.2;
+ 
+import {Test} from "forge-std/Test.sol";
+import {VestingWallet} from "../src/VestingWallet_v1.sol";
+
+contract EOA { receive() external payable { } }
+
+contract VestingWalletTest is Test {
+	
+	function setUp() {}
+
+	function test_rel_le_bal() {
+		vm.deal(address(this), 100);
+		VestingWallet w = new VestingWallet{value: 100}(address(this), block.timestamp, 200);
+		skip(199);
+		assert(address(w).balance > w.releasable());
+	}
+	
+	function test_no_start_no_rel() {
+		vm.deal(address(this), 100);
+		VestingWallet w = new VestingWallet{value: 100}(address(this), block.timestamp+1, 200);
+		assert(w.releasable() == 0);
+	}
+	
+	function test_ext_release_rel() {
+		address a = address(new EOA());
+		vm.deal(a, 100);
+		vm.prank(a);
+		VestingWallet w = new VestingWallet{value: 100}(a, block.timestamp+1, 200);
+		skip(100);
+		uint releasable = w.releasable();
+		uint oldbal = a.balance;
+		w.release();
+		uint newbal = a.balance;
+		assertEq(newbal-oldbal, releasable);
+	}
+	
+	function test_benef_only_recv() {
+		address a = address(new EOA());
+		vm.deal(address(this), 100);
+		VestingWallet w = new VestingWallet{value: 100}(address(this), block.timestamp, 200);
+		skip(199);
+		vm.prank(a);
+		uint oldbal = a.balance;
+		w.release();
+		uint newbal = a.balance;
+		assertEq(oldbal, newbal);
+	}
+}
+```
+
+E dovrebbero essere tutti. Ovviamente cambiando la versione sopra.
+
+Gli altri non li faccio, sono troppo semplici, non c'è bisogno.
