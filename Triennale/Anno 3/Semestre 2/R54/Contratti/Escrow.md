@@ -144,3 +144,95 @@ E non c'è altro da fare con Escrow.
 Ok però questa proprietà è interpretabile. "The recipient of the redeem call" significa la variabile `recipient` o chi effettivamente riceve i soldi? Io direi la seconda, e la spec Certora controlla quello. Prima controllavo la variabile, e avevo interpretato così la proprietà. Direi che cambio la ground truth, mi sembra più giusto così.
 
 Se avrò voglia farò la versione che non ha codice, la versione che reverta sempre e non ha codice, la versione che non ha codice e reverta quando deve insomma le solite. Ma non mi sembra necessario.
+
+---
+
+Vediamo Forge. Devo fare **arbitrate-send** e **redeem-send**. Sono entrambe di tipo redirect, la prima per l'arbitro e la seconda per il compratore e il venditore.
+
+In entrambi i casi dovrò usare questi contratti:
+
+```Solidity
+contract Receiver {
+	constructor() external {}
+	receive() external payable {}
+}
+
+contract Redirector {
+	address receiver;
+	constructor() external {
+		Receiver r = new Receiver();
+		receiver = address(r);
+	}
+	receive() external payable {
+		receiver.call{value: msg.value}("");
+	}
+}
+```
+
+Il costruttore di Escrow ha come compratore il mittente, e prende in input il venditore, l'arbitro, e la fee. Viene pagata e il valore è il deposito. Molto semplicemente, metterei la fee a $1$ e come deposito $2$.
+
+L'ordine degli stati è agree, (dispute), redeem, end.
+
+Per la prima, devo fare `constructor`, `open_dispute` e `arbitrate`. Per la seconda, `constructor`, `approve_payment` o `refund`, e poi `redeem`.
+
+Proviamola.
+
+```Solidity
+contract EscrowTest is Test {
+	function setUp() public {}
+	
+	function test_arbitrate_send() {
+		address buyer = address(new Redirector());
+		address seller = address(new Redirector());
+		address arbiter = address(new Redirector());
+		
+		// Opening the dispute as the buyer
+		vm.prank(buyer);
+		vm.deal(buyer, 2);
+		Escrow escrow = new Escrow{value: 2}(seller, arbiter, 1);
+		escrow.open_dispute();
+		
+		// Arbitrating as the arbiter
+		uint oldbal = arbiter.balance;
+		vm.prank(arbiter);
+		escrow.arbitrate(buyer);
+		uint newbal = arbiter.balance;
+		
+		assertEq(1, newbal-oldbal);
+	}
+}
+```
+
+```Solidity
+contract EscrowTest is Test {
+	function setUp() public {}
+	
+	function test_redeem_send(bool isSeller) {
+		address buyer = address(new Redirector());
+		address seller = address(new Redirector());
+		address arbiter = address(new Redirector());
+		
+		// Opening the dispute as the buyer
+		vm.prank(buyer);
+		vm.deal(buyer, 2);
+		Escrow escrow = new Escrow{value: 2}(seller, arbiter, 1);
+		escrow.open_dispute();
+		
+		if(isSeller) {
+			// Refunding as the seller
+			vm.prank(seller);
+			escrow.refund();
+		} else {
+			// Approving as the buyer
+			vm.prank(buyer);
+			escrow.approve_payment();
+		}
+		
+		uint oldbal = isSeller ? buyer.balance : seller.balance;
+		escrow.redeem();
+		uint newbal = isSeller ? buyer.balance : seller.balance;
+		
+		assertEq(2, newbal-oldbal);
+	}
+}
+```
