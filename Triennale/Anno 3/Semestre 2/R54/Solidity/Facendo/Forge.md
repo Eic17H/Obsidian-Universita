@@ -312,3 +312,26 @@ contract Counterexample {
 }
 ```
 
+---
+
+Ok la cosa particolare di Forge è che devi davvero seguire le istruzioni scritte nel readme.
+
+Inoltre mi sa che li devo fare al contrario, cioè `assert(!ok)`. E invece no. Non lo so.
+
+Con HTLC passano tutti, quindi sì.
+
+Ma allora non capisco. Perché va al contrario. Un'assert fallisce se c'è un esempio che la fa fallire. Ma quindi significa che si applica demorgan. Quindi un singolo esempio che segue la regola fa fallire l'assert. Ma non è ciò che vogliamo.
+
+> Incorrect PoCs (not showing a property violation) will result in assertion violations, and displayed in red.
+
+E non capisco affatto.
+
+![[Pasted image 20261208211438.png]]
+
+Molto figo il debug. Non ci capisco niente.
+
+**IMPORTANTE IMPORTANTISSIMO** `startPrank`.
+
+![[Pasted image 20261208213840.png]]
+
+Che roba.
