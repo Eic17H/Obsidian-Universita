@@ -136,3 +136,15 @@ Sono davvero tante. E che versioni farei?
 - Funds sent to wrong address
 
 Potrei fare una partita a poker con questa cosa? Ti direi anche di sì. Che figo. Forse Uno è più facile. No ma non ci penso neanche per sogno, non ho neanche modo di giocarci poi. Va bene tris.
+
+---
+
+A Bartoletti voglio anche chiedere se per fare ore posso mettere mano anche al codice Python perché sicuramente fa abbastanza schifo. Dopo la mia operazione farà ancora più schifo, ma almeno funzionerà leggermente meglio.
+
+Devo chiedere se `/// @custom:nondef` è deprecato, perché lo script Python non lo gestisce bene: vede ND come output e lo tratta come un negativo, scrivendo FND e TND.
+
+Non sarebbe male invece magari includere il valore della ground truth coi non definiti.
+
+L'altra cosa che probabilmente non so fare è rimettere le footnote.
+
+Prima di parlare di
