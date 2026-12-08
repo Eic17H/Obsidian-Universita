@@ -171,20 +171,20 @@ Non so più che fare.
 
 Mi faccio una lista dei falsi positivi o negativi.
 
-| Proprietà                       | Z3                                                                                                                                                                                            | eld                       | Certora                                                                                                                        |
-| ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
-| **donate-bal-inc**              | Durante `donate` v4 invia ETH all'owner se può farlo senza diminuire il proprio bilancio, ma nessuno dei tre capisce che si assicura di non diminuire il bilancio. Non credo sia risolvibile. |                           | <                                                                                                                              |
-| **donate-not-dec-donation**     | UNK anche a 120s.                                                                                                                                                                            Non ha senso. FN su v14. o.  |                                                                                                                                |
-| **donation-dec-onlyif-reclaim** | Credo sia la solita cosa della reentrancy.                                                                                                                                                                                |                                                                                                                                |
-| **donation-inc-onlyif-donate**  | Anche qui credo reentrancy, e anche selfdestruct.                                                                                                                                                                         |                                                                                                                                |
-| **no-deadlock**                 | Falsi positivi su v9 e v21 perché le revert passano i test.                                                                                                                                                               | Falso negativo su v6, non so perché.                                                                                           |
-| **no-receive-after-deadline**   |                                                                                                                                                                                                                           | Falso positivo su v21 e v7. Possibile errore nella ground truth.                                                               |
-| **owner-only-recv**             |                                                                                                                                                                                                                           | Falsi negativi su v2, v21 e v7. Tutti e tre si rifiutano di fare qualunque cosa, possibile formalizzazione sbagliata nel test. |
-| **reclaim-even-if-msgvalue**    |                                                                                                                                                                                                                           | FN su v18, molto strano, probabilmente un errore nel test.                                                                     |
-| **reclaim-own-funds**           | Stranamente è corretto su SolCMC ma pieno di FP (con alcuni TN e TP) su Certora.                                                                                                                                          | <                                                                                                                              |
-| **wd-empties-balance**          | FP su v2, perché le condizioni della wd sono velatamente insoddisfacibili (ma quindi in un certo senso è vacuamente TP, da vedere).                                                                                       |                                                                                                                                |
-| **wd-full-balance**             |                                                                                                                                                                                                                           | FP su v10, il solito problema del fatto che può inoltrare subito l'ETH.                                                        |
-| **wd-transfer-to-owner**        |                                                                                                                                                                                                                           | FN su v2, ma mi aspetterei il problema opposto.                                                                                |
+| Proprietà                       | Z3                                                                                                                                                                                                                       | eld                                                                                                                            | Certora |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------ | ------- |
+| **donate-bal-inc**              | Durante `donate` v4 invia ETH all'owner se può farlo senza diminuire il proprio bilancio, ma nessuno dei tre capisce che si assicura di non diminuire il bilancio. Non credo sia risolvibile.                            |                                                                                                                                | <       |
+| **donate-not-dec-donation**     | UNK anche a 120s.                                                                                                                                                                            Non ha senso. FN su v14. o. |                                                                                                                                |         |
+| **donation-dec-onlyif-reclaim** | Credo sia la solita cosa della reentrancy.                                                                                                                                                                               |                                                                                                                                |         |
+| **donation-inc-onlyif-donate**  | Anche qui credo reentrancy, e anche selfdestruct.                                                                                                                                                                        |                                                                                                                                |         |
+| **no-deadlock**                 | Falsi positivi su v9 e v21 perché le revert passano i test.                                                                                                                                                              | Falso negativo su v6, non so perché.                                                                                           |         |
+| **no-receive-after-deadline**   |                                                                                                                                                                                                                          | Falso positivo su v21 e v7. Possibile errore nella ground truth.                                                               |         |
+| **owner-only-recv**             |                                                                                                                                                                                                                          | Falsi negativi su v2, v21 e v7. Tutti e tre si rifiutano di fare qualunque cosa, possibile formalizzazione sbagliata nel test. |         |
+| **reclaim-even-if-msgvalue**    |                                                                                                                                                                                                                          | FN su v18, molto strano, probabilmente un errore nel test.                                                                     |         |
+| **reclaim-own-funds**           | Stranamente è corretto su SolCMC ma pieno di FP (con alcuni TN e TP) su Certora.                                                                                                                                         | <                                                                                                                              |         |
+| **wd-empties-balance**          | FP su v2, perché le condizioni della wd sono velatamente insoddisfacibili (ma quindi in un certo senso è vacuamente TP, da vedere).                                                                                      |                                                                                                                                |         |
+| **wd-full-balance**             |                                                                                                                                                                                                                          | FP su v10, il solito problema del fatto che può inoltrare subito l'ETH.                                                        |         |
+| **wd-transfer-to-owner**        |                                                                                                                                                                                                                          | FN su v2, ma mi aspetterei il problema opposto.                                                                                |         |
 
 Quindi cosa farei adesso? Oltre a vedere gli UNK, cosa che non mi conviene perché devo risparmiare batteria, farei una lista:
 
@@ -765,43 +765,174 @@ Vediamo come lo potrei fare allora.
 
 ```Solidity
 import {Test} from "forge-std/Test.sol";
-import {Crowdfund} from "../versions/Crowdfund_v1.sol"
+import {Crowdfund} from "../versions/Crowdfund_v1.sol";
 
-contract ReclaimReentrancy is Test {
-	contract B {
-		constructor() payable {
-		}
-		
-		receive() payable {
-		}
-		
-		function donate(address c) {
-			(bool succ,) = c.donate{value: address(this).balance}("");
-			require(succ);
-		}
-		
-		function counterexample(address c) {
-			(bool succ,) = c.reclaim();
-			require(succ);
-		}
+contract B {
+	address public c;
+
+	constructor(address c_) external payable {
+		c = c_;
+		Crowdfund(c).donate{value: address(this).balance}();
 	}
 	
-	contract A {
-		B b;
-		
-		constructor() public payable {
-			b = new B{value: address(this).balance/2}();
-		}
-		
-		receive() public payable {
-			(bool succ,) = b.counterexample(msg.sender);
-			require(succ);
-		}
-		
-		function counterexample(address c) {
-			(bool succ,) = c.reclaim();
-			require(succ);
-		}
+	receive() external payable {
+	}
+	
+	function reclaim() {
+		Crowdfund(c).reclaim();
+	}
+}
+
+contract A {
+	B public b;
+	address public c;
+	
+	constructor(address c_) external payable {
+		c = c_;
+		b = new B{value: address(this).balance/2}(c);
+		Crowdfund(c).donate{value: address(this).balance}();
+	}
+	
+	receive() external payable {
+		b.reclaim();
+		require(succ);
+	}
+	
+	function reclaim() {
+		Crowdfund(c).reclaim();
+	}
+}
+
+contract ReclaimReentrancy is Test {
+	function setUp(){
+	}
+	
+	function test_reclaimReentrancy() {
+		vm.deal(payable(address(this)), 100);
+		Crowdfund cc = new Crowdfund(address(this), block.number+1, 101);
+		address c = address(cc);
+		A ac = new A{value: 100}(c);;
+		address a = address(ac);
+		address b = address(ac.b());
+		uint bDonBefore = cc.donation[b];
+		skip(2);
+		ac.reclaim();
+		uint bDonAfter = cc.donation[b];
+		assertEq(bDonBefore, bDonAfter);
+	}
+}
+```
+
+Cos'ho imparato?
+- A seconda di quello che devi fare, devi castare tra contratto e indirizzo.
+- Non serve `(bool succ,)=` per i metodi normali.
+- `payable` è antipatico, anzi il contrario, è tipatico, è un tipo.
+
+Secondo DeepSeek non ci va `skip` lì, devo rivedere la documentazione.
+
+Per il resto figo.
+
+Ho finalmente scritto un test Forge non banale.
+
+Molto incasinato onestamente.
+
+Poi sicuramente ci sono cose da migliorare, credo sia poco elegante non usare `prank`, ma ci lavoriamo.
+
+---
+
+Devo fare anche **no-deadlock** e **wd-full-balance**. E devo correggere **donation-inc-onlyif-donate** nella ground truth.
+
+Devo anche fare un controesempio di **donation-inc-onlyif-donate** per v4. Anche per v8. O comunque vediamo.
+
+Vorrei anche mettere in ordine la ground truth che è uno schifo.
+
+Faccio proprio quello. Il problema è che i commenti sono brutti e ripetuti su tutte le versioni. Tutti quelli non scritti da me cominciano con:
+
+> This property should be false, since
+
+Completamente inutile, rumore.
+
+Non sono sicurissimo che sia tutto giusto perché queste proprietà sono strane e non ricordo a memoria ogni versione, ma va bene così.
+
+Quindi ora devo fare quei due test con Forge.
+
+Vediamo le definizioni e le spiegazioni dei controesempi:
+
+> at least one of the main functions (donate, withdraw, reclaim) must not revert if the contract has a balance and the caller has made a donation.
+
+> There exists a state where the donation phase has ended and the receiver of the funds (either the owner or the msg.sender) reverts the transaction, causing a deadlock.
+
+> after a non-reverting `withdraw`, the whole balance of the contract is sent to `owner`.
+
+> The owner's `receive` method can redirect the funds received from Crowdfund to another address.
+
+Mi servono questi "strumenti":
+- Andare avanti nell'esecuzione quando un metodo reverta, e salvare lo stato di revert in una variabile booleana.
+- E basta in realtà.
+
+Quindi la seconda è molto semplice. La prima mi basta donare da un contratto che non accetta pagamenti. Quindi all'incirca:
+
+```Solidity
+contract NoReceive {
+	constructor() external payable {
+	}
+	
+	receive() external payable {
+		require(false);
+	}
+}
+
+contract CrowdfundTest is Test {
+	function setUp() public {
+	}
+	
+	function test_wd_full_balance() public {
+		NoReceive mc = new NoReceive();
+		address m = address(mc);
+		vm.deal(address(this), 2);
+		vm.deal(m, 3);
+		Crowdfund cc = new Crowdfund(m, block.number+1, 3);
+		cc.donate{value: 2}();
+		vm.prank(m);
+		cc.donate{value: 2}();
+		skip(2);
+		(bool s1,) = address(cc).call(abi.encodeCall(Crowdfund.reclaim, ()));
+	    (bool s2,) = address(cc).call(abi.encodeCall(Crowdfund.withdraw, ()));
+	    (bool s3,) = address(cc).call{value: 1}(abi.encodeCall(Crowdfund.donate, ()));
+	    assertTrue(s1 || s2 || s3);
+	}
+}
+```
+
+Grazie a DeepSeek per la cosa delle revert, spero funzioni davvero.
+
+```Solidity
+contract Receiver {
+	constructor() external {}
+	receive() external payable {}
+}
+
+contract Redirector {
+	address receiver;
+	constructor(address r) external { recevier = r; }
+	receive() external payable { receiver.call{value: msg.value}(""); }
+}
+
+contract CrowdfundTest is Test {
+	function setUp() public {}
+	
+	function test_wd_full_balance() {
+		Receiver a = new Receiver();
+		Redirector b = new Redirector(address(a));
+		Crowdfund c = new Crowdfund(address(b), block.timestamp, 100);
+		vm.deal(address(this), 101);
+		uint oldbal = address(b).balance;
+		c.donate{value: 101}();
+		vm.prank(address(b));
+		uint cbal = address(c).balance;
+		c.withdraw();
+		uint newbal = address(b).balance;
+		assertEq(newbal - oldbal, cbal);
 	}
 }
 ```

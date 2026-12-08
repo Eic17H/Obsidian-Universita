@@ -211,3 +211,72 @@ Tutto questo casino per niente mi sa tanto. Cambio la ground truth. Tanto la des
 > releasable grows linearly between the start of the vesting scheme and its expiration: two successful consequent calls to `releasable` differ by c\*t, where t is the timestamp difference between the two calls, and c is a fixed constant for the contract
 
 Questo non può essere vero, perché è arrotondato. Semplifico tantissimo le spec e cambio la ground truth.
+
+---
+
+Mi ha detto di fare Forge.
+
+Controesempio per la linearità. Un controesempio molto semplice è se $c=0.5, t=\{k,k+1,k+2\}$.
+
+Come lo posso fare con Forge? Ci importano le chiamate a `releasable`, che ricordiamoci è questa:
+
+```Solidity
+function releasable() public view virtual returns (uint256) {
+	return vestedAmount(uint64(block.timestamp)) - released;
+}
+```
+
+Rivediamo il costruttore:
+
+```Solidity
+constructor(address beneficiary_, uint64 start_, uint64 duration_) payable {
+	require (beneficiary_ != address(0));
+	require (duration_ > 0);
+
+	beneficiary = beneficiary_;
+	start = start_;
+	duration = duration_;
+}
+```
+
+Come possiamo far sì che $c=0.5$? Dando una durata che è il doppio dei fund. Quindi l'idea per il test è questa:
+
+```Solidity
+vm.deal(address(this), 100);
+VestingWallet w = new VestingWallet{value: 100}(address(this), block.timestamp, 200);
+uint r1 = w.releasable();
+skip(1);
+uint r2 = w.releasable();
+skip(1);
+uint r3 = w.releasable();
+assertEq(r2-r1, r3-r2);
+```
+
+Tutto insieme è:
+
+```Solidity
+// SPDX-License-Identifier: UNLICENSED
+pragma solidity ^0.8.2;
+ 
+import {Test} from "forge-std/Test.sol";
+import {VestingWallet} from "../src/VestingWallet_v1.sol";
+
+contract VestingWalletTest is Test {
+
+	function setUp() public {
+	}
+	
+	function rel_grows_linear() public {
+		vm.deal(address(this), 100);
+		VestingWallet w = new VestingWallet{value: 100}(address(this), block.timestamp, 200);
+		uint r1 = w.releasable();
+		skip(1);
+		uint r2 = w.releasable();
+		skip(1);
+		uint r3 = w.releasable();
+		assertEq(r2-r1, r3-r2);
+	}
+}
+```
+
+Stessa cosa per **rel-strict-incr**, ma con `assert(r2>r1 && r3>r2)`.

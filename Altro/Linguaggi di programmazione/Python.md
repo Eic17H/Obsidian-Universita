@@ -12,3 +12,4 @@ icon: python.png
 [[Triennale/Anno 3/Semestre 2/ISW/Lab/Funzioni|Funzioni]]
 [[Oggetti]]
 [[Triennale/Anno 3/Semestre 2/ISW/Lab/Python|Python]]
+[[Parser]]

@@ -64,7 +64,7 @@ Ci sono diversi tipi di cheat che modificano cose diverse. Per mia utilità pers
 
 `warp` e `roll` sono come `/time set`, impostano rispettivamente il timestamp e il blocco al valore del parametro.
 
-`skip` è `/time add`, `rewind` invece torna indietro.
+`skip` è `/time add`, `rewind` invece torna indietro. Mi sa che questo è `skip` e non `vm.skip`.
 
 `prank` e `startPrank` ti permettono di impersonare un indirizzo qualunque. Prendono in input un indirizzo. Il primo si applica solo alla prossima chiamata, il secondo va fermato con `stopPrank`.
 
