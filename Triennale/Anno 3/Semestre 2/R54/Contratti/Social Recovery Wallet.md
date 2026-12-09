@@ -1189,3 +1189,41 @@ La versione **-variable** della proprietà è come segue:
 > If enough guardians saved in `guardianHashList` (as specified by the threshold) agree on the same new owner, they have a way to change `owner` to their address by calling `executeRecovery`.
 
 [[Riguardo SRW|La incollo qui]].
+
+---
+
+Adesso vorrei definire bene le nuove proprietà:
+
+Ah ma prima di fare quello, dovrei anche fare delle proprietà che si assicurino che ci sia una corrispondenza tra "indirizzo variabile" e "indirizzo che si comporta", se possiamo chiamarli così.
+
+- **owner-variable-is-owner**: if an only if an address behaves as an owner, that address is `owner`.
+- **guardian-variable-is-guardian**: if and only if an address behaves as a guardian, if `h` is the hash of that address then `guardianHashList[h]` is `true`.
+
+La cosa simpaticissima di queste due è che non si possono testare da Certora né da SolCMC. Ah no forse da SolCMC sì con le ghost. Ho un mesetto per concentrarmi su questo contratto, vedremo.
+
+Versione normale:
+
+- **can-change-guardian**: It's possible for an address that has behaved as a guardian to stop behaving as a guardian. It's possible for an address that hasn't behaved as a guardian to start behaving as a guardian.
+- **can-change-owner**: It's possible for an address that has behaved as the owner to stop behaving as the owner. It's possible for an address that hasn't behaved as the owner to start behaving as the owner.
+- **recov-can-cancel**: Starting from a state where calling `executeRecovery` would result in the address that behaves as the owner changing, calling `cancelRecovery` would prevent a call to `executeRecovery` performed with no in-between calls from changing the address that behaves as the owner.
+- **recov-can-happen**: If enough addresses that behave as guardians (as specified by the threshold) agree on the same new owner, they have a way to make that address behave as the owner by calling `executeRecovery`.
+- **recov-requires-guardian**: If the recovery state (value of `inRecovery` or TODO) changes, the caller is a guardian. TODO
+- **recov-threshold**: TODO.
+- **removal-can-cancel**: Starting from a state where calling `executeGuardianRemoval` would result in the list of addresses that behave as guardians changing, calling `cancelGuardianRemoval` would prevent a call to `executeGuardianRemoval` performed with no in-between calls from changing the list of addresses that behave as guardians.
+- **removal-can-happen**: The owner has a way to change the list of addresses that behave as guardians by calling `executeGuardianRemoval`.
+- **removal-requires-owner**: If the list of addresses that behave as guardians changes after a transaction, the caller is `owner`.
+
+Potrei applicare a `inRecovery` la stessa logica che applico a `owner`, ma mi rifiuto.
+
+Versione variabile:
+
+- **can-change-guardian-variable**: `guardianHashList` can change.
+- **can-change-owner-variable**: `owner` can change.
+- **recov-can-cancel**: Starting from a state where calling `executeRecovery` would modify `owner`, calling `cancelRecovery` would prevent a call to `executeRecovery` performed with no in-between calls from modifying `owner`.
+- **recov-can-happen**: If enough addresses specified by `guardianHashList` (as specified by the threshold) agree on the same new owner, they have a way to assign it to `owner`.
+- **recov-threshold**: TODO
+- **removal-can-cancel**: Starting from a state where calling `executeGuardianRemoval` would modify `guardianHashList`, calling `cancelGuardianRemoval` would prevent a call to `executeGuardianRemoval` performed with no in-between calls from modifying `guardianHashList`.
+- **removal-can-happen**: The owner has a way to modify `guardianHashList` by calling `executeGuardianRemoval`.
+- **removal-requires-owner**: If `guardianHashList` is modified after a transaction, the caller is `owner`.
+
+Sono tante. E un paio non so bene come definirle, devo decidere i dettagli.
