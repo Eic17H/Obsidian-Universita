@@ -335,3 +335,7 @@ Molto figo il debug. Non ci capisco niente.
 ![[Pasted image 20261208213840.png]]
 
 Che roba.
+
+---
+
+Ok si può usare Forge con github.dev.

@@ -15,6 +15,7 @@ cssclasses:
 * [[Point location]]
 	* [[Slab]]
 	* [[Trapezoidal map]]
+* [[Voronoi diagram]]
 
 Teams: `7ty3rx1`
 

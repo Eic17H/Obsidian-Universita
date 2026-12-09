@@ -13,6 +13,10 @@
 <span class="ga">[[Point location]]</span>
 <span class="ga">[[Polygon triangulation]]</span>
 <span class="ga">[[Range searching]]</span>
+<span class="ga">[[Voronoi diagram]]</span>
+<span class="ga">[[Slab]]</span>
+<span class="ga">[[Trapezoidal map]]</span>
+<span class="ga">[[General position]]</span>
 
 <span class="ip">[[Magistrale/Anno 1/Semestre 1/IP/Teoria/Rumore]]</span>
 <span class="ip">[[Filtri globali]]</span>
