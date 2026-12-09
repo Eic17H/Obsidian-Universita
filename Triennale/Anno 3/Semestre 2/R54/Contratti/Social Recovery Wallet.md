@@ -1227,3 +1227,41 @@ Versione variabile:
 - **removal-requires-owner**: If `guardianHashList` is modified after a transaction, the caller is `owner`.
 
 Sono tante. E un paio non so bene come definirle, devo decidere i dettagli.
+
+---
+
+## Disastro
+
+Disastro. Disastro. Non so come ho fatto.
+
+Come ho fatto ad essere così stupido. No. Basta.
+
+Dentro SRW, c'è il metodo `hashing`. Che è `internal`. Io, per qualche motivo, qualche motivo a me ignoto. Non ho minimamente considerato che esso potesse essere invocato da Certora. Eppure può. Eppure può. Io non so con quale processo mentale io mi sia inventato che non può. E ora?
+
+E ora la cosa è che. eheheheheheheheheh!!!!! Questa funzione viene chiamata solo in `isGuardian`. A sua volta `isGuardian` viene chiamata solo dai modificatori `requireGuardian` e `requireGuardianHash`. Quindi io posso comunque scrivere una funzione che sticazzimadonna capito? Posso comunque scrivere un contratto che non permette a Certora di leggere un cazzo di niente. Quindi il disastro è stato evitato. Ma sono stati 10 minuti estremamente spiacevoli, perché ne va della mia tesi.
+
+Quindi l'idea è di trasformare questo:
+
+```Solidity
+function hashing (address addr) internal pure returns (bytes32) { return keccak256(abi.encodePacked(addr)); }
+
+function isGuardian (address addr) internal view returns (bool) { return isGuardian(hashing(addr)); }
+
+function isGuardian (bytes32 addr) internal view returns (bool) { return guardianHashList[addr]; }
+
+modifier requireGuardian (bool state, address addr) { require(isGuardian(addr) == state); _; }
+
+modifier requireGuardianHash (bool state, bytes32 addr) { require(isGuardian(addr) == state); _; }
+```
+
+In questo:
+
+```Solidity
+modifier requireGuardian (bool state, address addr) { require(guardianHashList[keccak256(abi.encodePacked(addr))] == state); _; }
+
+modifier requireGuardianHash (bool state, bytes32 addr) { require(guardianHashList[addr] == state); _; }
+```
+
+E con questo il mio essere contorto è salvo. Devo adesso aggiornare tutte le versioni.
+
+Madonna. Madonna.
