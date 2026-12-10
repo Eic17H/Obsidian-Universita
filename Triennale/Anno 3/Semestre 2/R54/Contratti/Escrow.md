@@ -265,3 +265,56 @@ Vediamo i falsi da fare con Forge:
 - v15 **dispute-if-agree**: Disputes cannot be opened.
 
 Sono 20. Diciamo che la maggior parte sono abbastanza semplici.
+
+---
+
+Per **no-send-in-agree** v3, non so. Mi sembra in realtà irraggiungibile come stato. Lo stato è la coppia $(state, recipient)$, vediamo le transizioni di stato.$$\begin{matrix*}[l]
+&\xrightarrow{constructor}& (AGREE, 0) \\
+(AGREE, \_) &\xrightarrow{approve}& (REDEEM,seller) \\
+(AGREE, \_) &\xrightarrow{refund}& (REDEEM, buyer) \\
+(AGREE, \_) &\xrightarrow{dispute}& (DISPUTE, \_) \\
+(DISPUTE, \_) &\xrightarrow{arbitrate_s}& (REDEEM, seller) \\
+(DISPUTE, \_) &\xrightarrow{arbitrate_b}& (REDEEM, buyer) \\
+(AGREE, buyer) &\xrightarrow{redeem}& (END, buyer) \\
+(AGREE, seller) &\xrightarrow{redeem}& (END, seller)
+\end{matrix*}$$
+Notiamo che non esiste nessuna transizione di stato che ci porta ad $AGREE$ permettendo che il recipiente sia diverso da $0$. Però io non voglio cambiare la ground truth. C'è un modo?
+
+Posso aggiungere una transizione di stato che fa sì che. Ok faccio sì che `arbitrate` porti ad `AGREE`. E non vïola nessuna proprietà.$$\begin{matrix*}[l]
+&\xrightarrow{constructor}& (AGREE, 0) \\
+(AGREE, \_) &\xrightarrow{approve}& (REDEEM,seller) \\
+(AGREE, \_) &\xrightarrow{refund}& (REDEEM, buyer) \\
+(AGREE, \_) &\xrightarrow{dispute}& (DISPUTE, \_) \\
+(DISPUTE, \_) &\xrightarrow{arbitrate_s}& (AGREE, seller) \\
+(DISPUTE, \_) &\xrightarrow{arbitrate_b}& (AGREE, buyer) \\
+(AGREE, buyer) &\xrightarrow{redeem}& (END, buyer) \\
+(AGREE, seller) &\xrightarrow{redeem}& (END, seller)
+\end{matrix*}$$
+Quindi faccio $\xrightarrow{constructor} (AGREE, 0) \xrightarrow{dispute} (DISPUTE, 0) \xrightarrow{arbitrate_s} (AGREE, seller) \xrightarrow{redeem} (END, seller)$.
+
+Sono arrivato a v6 **auth-in-dispute** e non ne posso più. Incollo la lista di quelli che rimangono per comodità.
+
+- v7 **dispute-onlyif-agree**: A dispute can be opened in any state other than Dispute.
+- v8 **auth-in-agree**: Only the arbiter can open disputes in the Agree state.
+- v8 **dispute-if-agree**: Only the arbiter can open disputes.
+- v9 **recipient-buyer-or-seller**: `redeem` sends the balance to the arbiter, disregarding the `recipient` variable.
+- v9 **redeem-send**: The arbiter redeems the ETH instead of the buyer or the seller.
+- v12 **no-send-in-agree**: A redeem, where either the buyer or the seller redeems ETH, can only happen in the Agree state.
+- v12 **recipient-buyer-or-seller**: `redeem` requires the `AGREE` state, where the recipient may not have been set.
+- v13 **auth-in-agree**: `redeem` requires `AGREE` state but does not require a specific sender.
+- v13 **no-send-in-agree**: A redeem, where either the buyer or the seller redeems ETH, can only happen in the Agree state.
+- v14 **auth-in-agree**: `redeem` requires `AGREE` state but does not require a specific sender.
+- v14 **no-send-in-agree**: A redeem, where either the buyer or the seller redeems ETH, can only happen in the Agree state.
+- v14 **recipient-buyer-or-seller**: `redeem` requires the `AGREE` state, where the recipient may not have been set.
+- v15 **dispute-if-agree**: Disputes cannot be opened.
+
+E quelli più facili.
+
+- v15 **dispute-if-agree**: assume revert
+- v8 **dispute-if-agree**: assume revert
+- v14 **auth-in-agree**: uguale agli altri
+- v13 **no-send-in-agree**: simile a un altro forse
+- v9 **recipient-buyer-or-seller**: simile a un altro
+- v12 **recipient-buyer-or-seller**: simile a quello ma vediamo come funziona
+
+Sono 6 dai, per cominciare bastano.
