@@ -317,4 +317,18 @@ E quelli più facili.
 - v9 **recipient-buyer-or-seller**: simile a un altro
 - v12 **recipient-buyer-or-seller**: simile a quello ma vediamo come funziona
 
-Sono 6 dai, per cominciare bastano.
+Sono 6 dai, per cominciare bastano
+
+Ok in realtà la v13 è da correggere come la v3.
+
+- v7 **dispute-onlyif-agree**: A dispute can be opened in any state other than Dispute.
+- v8 **auth-in-agree**: Only the arbiter can open disputes in the Agree state.
+- v9 **redeem-send**: The arbiter redeems the ETH instead of the buyer or the seller.
+- v12 **no-send-in-agree**: A redeem, where either the buyer or the seller redeems ETH, can only happen in the Agree state.
+- v13 **auth-in-agree**: `redeem` requires `AGREE` state but does not require a specific sender.
+- v14 **no-send-in-agree**: A redeem, where either the buyer or the seller redeems ETH, can only happen in the Agree state.
+- v14 **recipient-buyer-or-seller**: `redeem` requires the `AGREE` state, where the recipient may not have been set.
+
+Ne mancano davvero poche.
+
+Ho finito tutto lo stesso giorno.
