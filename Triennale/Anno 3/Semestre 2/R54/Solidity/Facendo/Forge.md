@@ -339,3 +339,11 @@ Che roba.
 ---
 
 Ok si può usare Forge con github.dev.
+
+Se faccio le cose di Python, non sarebbe male fare uno script `run_forge_simple.py`. Per comodità. Che inizializza pure la cartella se non lo è già. E magari un comando per installare Forge con un comando solo:
+
+```Bash
+mkdir tempForge && cd tempForge && curl -L https://foundry.paradigm.xyz | bash && export PATH="$PATH:/home/codespace/.foundry/bin" && foundryup && cd .. && rm -rf ./tempForge
+```
+
+Da rivedere la differenza tra `block.number` e `block.timestamp`.

@@ -995,3 +995,37 @@ Ecco i falsi di cui devo fare i controesempi:
 - v21 **wd-not-revert-EOA**: All methods always revert.
 
 Preferirei cominciare da qualunque altro contratto.
+
+---
+
+Vediamo prima gli errori. **wd-full-balance** v1 reverta a `withdraw()`. **donation-dec-onlyif-reclaim** v1 reverta a `reclaim()`.
+
+Vediamo le rispettive require:
+
+```Solidity
+function withdraw() public {
+	require (block.number > end_donate);
+	require (address(this).balance >= goal);
+	// call
+}
+
+function reclaim() public { 
+	require (block.number > end_donate);
+	require (address(this).balance < goal);
+	require (donation[msg.sender] > 0);
+	// call
+}
+```
+
+Dal log non mi sembra che la revert avvenga nella chiamata esterna.
+
+Ok mi sa che ho dimenticato di considerare il tempo, vediamo il constructor e come lo sto invocando:
+
+```Solidity
+constructor (address payable owner_, uint end_donate_, uint256 goal_);
+Crowdfund c = new Crowdfund(payable(address(b)), block.timestamp, 100);
+```
+
+Ok certo, sono scemo.
+
+Ok non certo, il problema finale è stato non capire la differenza tra `block.number` e `block.timestamp`.
