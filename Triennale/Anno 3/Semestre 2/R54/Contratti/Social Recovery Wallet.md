@@ -1265,3 +1265,5 @@ modifier requireGuardianHash (bool state, bytes32 addr) { require(guardianHashLi
 E con questo il mio essere contorto è salvo. Devo adesso aggiornare tutte le versioni.
 
 Madonna. Madonna.
+
+Ho cambiato tutto e sembra funzionare ancora.
