@@ -102,3 +102,9 @@ Magari raggruppo per versione e poi cambio solo l'assert:
 	- boh qualcosa con deposit
 
 Prima o poi li farò.
+
+---
+
+Facciamo questo Forge.
+
+È stato facile, ma credo di aver confuso qualche versione e qualche test. Ho messo un test nel file di un'altra proprietà, ho corretto quello ma potrei aver sbagliato da altre parti.

@@ -577,3 +577,28 @@ Gli altri sono troppo banali. Strategia per questi:
 - Come la prima ma senza bribe
 - Commit con valore sbagliato, assert revert
 
+---
+
+**wrong-preimage-reverts** v12 c'è già, ma non capisco come funziona.
+
+> If a `reveal(s)` transaction does not revert, then `s` is a preimage of the committed hash.
+
+Deve uscire falsa. Il test ha:
+
+```Solidity
+bytes32 h = htlc.hashing(secret);
+htlc.commit{value: FEE}(h);
+
+vm.expectRevert();
+htlc.reveal("wrong");
+```
+
+Questo non ha senso. Metto invece:
+
+```Solidity
+htlc.reveal{value: 1}("wrong");
+```
+
+Quindi uno è fatto. Anche il secondo è già fatto. E il terzo. Dovevo controllarli. Li sto comunque correggendo.
+
+L'altro ho fatto copia-incolla dal v6 e funziona. Quello dopo era già fatto.  E quello dopo. E quello dopo. Ok fatto.
