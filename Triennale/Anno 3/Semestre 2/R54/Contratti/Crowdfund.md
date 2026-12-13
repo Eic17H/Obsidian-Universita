@@ -1103,4 +1103,172 @@ Altro:
 - v16 **donation-dec-onlyif-reclaim**: `donate` can decrease donations. Additionally, a call to `withdraw` allows a reentrant call to `reclaim`. This causes the donation to decrease during a withdraw transaction.
 - v14 **donate-bal-inc**: `donate` sends the donation to the owner instead of modifying the balance.
 
-Onestamente così è peggio.
+Onestamente così è peggio. Spartisco ancora la sezione "altri".
+
+Nuovi metodi:
+- v3 **owner-not-change**: New `setOwner` method.
+- v5 **goal-not-change**: The owner of the contract can change the goal with the `setGoal` method.
+- v11 **donation-dec-onlyif-reclaim**: The `donation` map can decrease due to the `clawback` method.
+
+Nuovi parametri:
+- v6 **wd-full-balance**: Funds can be transferred to anyone.
+- v6 **wd-transfer-to-owner**: Funds can be transferred to anyone.
+
+Qualcosa non si può fare:
+- v7 **reclaim-own-funds**: The funds are frozen inside this contract.
+- v7 **wd-empties-balance**: The funds are frozen inside this contract.
+- v7 **wd-full-balance**: The funds are frozen inside this contract.
+- v7 **wd-transfer-to-owner**: The funds are frozen inside this contract.
+
+Destinatario sbagliato:
+- v13 **bal-decr-onlyif-wd-reclaim**: Donations after the donate phase transfer ETH to the donor.
+
+Altri:
+- v2 **reclaim-not-revert**: Reclaim phase can never be reached.
+- v21 **no-deadlock**: All methods always revert, and the contract can receive ETH when it address is specified in a coinbase transaction or in a `selfdestruct`, meaning the property is not vacuously true.
+- v19 **donation-inc-onlyif-donate**: `withdraw` transfers all donations to the owner's donation.
+- v19 **wd-empties-balance**: `withdraw` doesn't send funds.
+- v19 **wd-full-balance**: `withdraw` doesn't send funds.
+- v19 **donation-inc-onlyif-donate**: `withdraw` transfers all donations to the owner's donation.
+- v19 **wd-empties-balance**: `withdraw` doesn't send funds.
+- v19 **wd-full-balance**: `withdraw` doesn't send funds.
+- v15 **donation-inc-onlyif-donate**: `reclaim` swaps donations with the last donor who reclaimed their donation.
+- v16 **donate-not-dec-donation**: If the donation is odd, `donate` decreases donation instead of increasing it.
+- v16 **donation-dec-onlyif-reclaim**: `donate` can decrease donations. Additionally, a call to `withdraw` allows a reentrant call to `reclaim`. This causes the donation to decrease during a withdraw transaction.
+- v14 **donate-bal-inc**: `donate` sends the donation to the owner instead of modifying the balance.
+
+Non è molto meglio.
+
+Comincio con la rientranza
+
+**donation-dec-onlyif-reclaim** v2 invece mi sa che va cambiata la ground truth. `reclaim` non può mai essere chiamata vedendo bene il codice.
+
+Quello dopo mi dà `outOfGas`. Da vedere: differenza tra `call` e `transfer`. Mi sembrava ci fosse qualcosa di strano, c'era qualcosa di poco familiare, ed era proprio questo `transfer`. `transfer` a quanto pare inoltra solo il gas necessario per l'operazione. Ok la differenza è proprio che `transfer` non permette di fare calcoli complicati. `transfer` evita proprio la rientranza. Non lo so, non ne so abbastanza per cambiare la ground truth.
+
+E allora pure quello dopo? Forse no. No perché quello dopo usa `call`. Onestamente. Onestamente. Secondo me quel `transfer` è un brainfart. Però c'è, e le conseguenze sono queste. Anche se a quanto pare è deprecato. È il bello del codice.
+
+E v10 è troppo per me oggi.
+
+---
+
+Facciamo questa v10. Dio mio sono tantissime anche dopo queste.
+
+Semplicemente faccio un... No. No. La prima è sbagliata. Perché non fa nessuna chiamata esterna. La seconda perché è EOA. Quindi v10 era facile perché non era neanche da fare.
+
+Per `clawback` basta fare l'attacker come l'altro.
+
+Ahhhhhh, c'era un bug, c'era un bug nella v11. Impostavo `donation` a 0 dopo la chiamata esterna, ma la chiamata esterna può avere side effect che modificano `donation`.
+
+Quella della v13 in realtà non può succedere. Ma in realtà mi sa che è sempre falsa per la `selfdestruct`. Ah no però è la donation.
+
+Vediamo meglio la lista di tutte quelle che rimangono perché quella sopra è disordinata.
+
+Revert interne:
+- v7 **no-deadlock**: `withdraw` and `reclaim` revert if the external call is successful.
+- v7 **wd-not-revert-EOA**: `withdraw` reverts if the external call is successful.
+- v9 **reclaim-not-revert**: `donation` always reverts, but the contract may withhold funds. (che cazzo ho scritto). `donation` is never updated.
+- v21 **reclaim-even-if-msgvalue**: All methods always revert.
+- v21 **reclaim-not-revert**: All methods always revert.
+- v21 **wd-not-revert**: All methods always revert.
+- v21 **wd-not-revert-EOA**: All methods always revert.
+- v21 **donate-not-revert**: All methods always revert.
+- v21 **donate-not-revert-overflow**: All methods always revert.
+- v17 **donate-not-revert-overflow**: A donation of 0 ETH will revert `donate()`.
+
+Revert esterne:
+- v4 **donate-not-revert-overflow**: The external call may revert.
+- v6 **wd-not-revert-EOA**: `user` is an arbitrary address.
+- v9 **donate-not-revert**: External call may revert.
+- v9 **donate-not-revert-overflow**: External call may revert.
+- v10 **reclaim-not-revert**: External call may revert.
+- v11 **reclaim-not-revert**: External call may revert.
+- v14 **donate-not-revert-overflow**: External call may revert.
+
+Not revert:
+- v5 **no-wd-if-no-goal**: This check is removed.
+- v5 **wd-onlyif-goal-reached**: This check is removed.
+- v12 **no-donate-after-deadline**: Removed the `require()` that checks that the deadline hasn't passed.
+- v13 **no-donate-after-deadline**: Donations after the donate phase are allowed.
+
+Redirezione:
+- v9 **owner-only-recv**: `donate` sends funds back to the sender.
+
+Nuovi metodi:
+- v3 **owner-not-change**: New `setOwner` method.
+- v5 **goal-not-change**: The owner of the contract can change the goal with the `setGoal` method.
+- v11 **donation-dec-onlyif-reclaim**: The `donation` map can decrease due to the `clawback` method.
+
+Nuovi parametri:
+- v6 **wd-full-balance**: Funds can be transferred to anyone.
+- v6 **wd-transfer-to-owner**: Funds can be transferred to anyone.
+
+Qualcosa non si può fare:
+- v7 **reclaim-own-funds**: The funds are frozen inside this contract.
+- v7 **wd-empties-balance**: The funds are frozen inside this contract.
+- v7 **wd-full-balance**: The funds are frozen inside this contract.
+- v7 **wd-transfer-to-owner**: The funds are frozen inside this contract.
+
+Destinatario sbagliato:
+- v13 **bal-decr-onlyif-wd-reclaim**: Donations after the donate phase transfer ETH to the donor.
+
+Altri:
+- v2 **reclaim-not-revert**: Reclaim phase can never be reached.
+- v21 **no-deadlock**: All methods always revert, and the contract can receive ETH when it address is specified in a coinbase transaction or in a `selfdestruct`, meaning the property is not vacuously true.
+- v19 **donation-inc-onlyif-donate**: `withdraw` transfers all donations to the owner's donation.
+- v19 **wd-empties-balance**: `withdraw` doesn't send funds.
+- v19 **wd-full-balance**: `withdraw` doesn't send funds.
+- v19 **donation-inc-onlyif-donate**: `withdraw` transfers all donations to the owner's donation.
+- v19 **wd-empties-balance**: `withdraw` doesn't send funds.
+- v19 **wd-full-balance**: `withdraw` doesn't send funds.
+- v15 **donation-inc-onlyif-donate**: `reclaim` swaps donations with the last donor who reclaimed their donation.
+- v16 **donate-not-dec-donation**: If the donation is odd, `donate` decreases donation instead of increasing it.
+- v16 **donation-dec-onlyif-reclaim**: `donate` can decrease donations. Additionally, a call to `withdraw` allows a reentrant call to `reclaim`. This causes the donation to decrease during a withdraw transaction.
+- v14 **donate-bal-inc**: `donate` sends the donation to the owner instead of modifying the balance.
+
+Vediamo come le potrei fare:
+
+Revert interne:
+- ==🟢v7 **no-deadlock**==: Normale chiamando tutti i metodi e vedendo che revertano tutti.
+- ==🟢v7 **wd-not-revert-EOA**==: Chiamando e vedendo che reverta.
+- ==🟢v9 **reclaim-not-revert**==: `donate`, skip, `reclaim`, reverta.
+- ==🟢v21 **reclaim-not-revert**==: `donate`, skip, `reclaim`, reverta.
+- ==🟢v21 **wd-not-revert**==: `donate`, skip, `withdraw`, reverta.
+- ==🟢v21 **wd-not-revert-EOA**==: `donate`, skip, `withdraw`, reverta.
+- ==🟢v21 **donate-not-revert**==: `donate`, reverta.
+- ==🟢v21 **donate-not-revert-overflow**==: `donate`, reverta.
+- ==🟢v17 **donate-not-revert-overflow**==: `donate` senza valore, reverta.
+
+Revert esterne: ==🟢NoReceive==
+- v4 **donate-not-revert-overflow**: 
+- v6 **wd-not-revert-EOA**: 
+- v9 **donate-not-revert**: 
+- v9 **donate-not-revert-overflow**: 
+- v14 **donate-not-revert-overflow**: 
+
+Not revert:
+- ==🟢v5 **no-wd-if-no-goal**==: niente, skip, `withdraw`
+- ==🟢v5 **wd-onlyif-goal-reached**==: niente, skip, `withdraw`
+- ==🟢v12 **no-donate-after-deadline**==: skip, `donate`
+- ==🟢v13 **no-donate-after-deadline**==: skip, `donate`
+
+Redirezione:
+- ==🔴v9 **owner-only-recv**==: Secondo me non si può proprio fare con Forge.
+
+Nuovi metodi:
+- ==🟢v3 **owner-not-change**==: `oldOwner`, metodo, `newOwner`, `assertNotEq`
+- ==🟢v5 **goal-not-change**==: `oldGoal`, metodo, `newGoal`, `assertNotEq`
+- ==🟢v11 **donation-dec-onlyif-reclaim**==: `donate` tanto, `oldDon`, metodo, `newDon`, `assertLt`
+
+Agli altri ci penso dopo. Se noti sono tutti verdi perché sono quelli facili.
+
+Interessante. La v21 reverta sempre, quindi alcune proprietà diventano vacuamente vere. **wd-not-revert** invece è vera per motivi simpatici, `selfdestruct`.
+
+Tra l'altro. **donate-not-revert** e **donate-not-revert-overflow**. Intuitivamente se vale la seconda vale anche la prima. Ma a occhio questa è monotonia inversa. Vediamo.$$\begin{matrix*}[l]
+block < end \vdash donate \to \lnot revert \\
+block < end \land \lnot overflow \vdash donate \to \lnot revert
+\end{matrix*}$$
+Ok brainfart. Se vale la prima vale anche la seconda, monotonia. Nel caso di Forge, il ragionamento è che se non vale la seconda, allora non vale neanche la prima, che è il contrapositivo.
+
+Fatta tutta la sezione *revert interne*. Per le revert esterne dovrebbe essere altrettanto semplice. E infatti lo era.
+
+Tra un po' faccio anche le altre due sezioni (not revert, nuovi metodi).
