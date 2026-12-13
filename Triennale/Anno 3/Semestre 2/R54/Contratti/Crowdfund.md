@@ -1267,8 +1267,64 @@ Tra l'altro. **donate-not-revert** e **donate-not-revert-overflow**. Intuitivame
 block < end \vdash donate \to \lnot revert \\
 block < end \land \lnot overflow \vdash donate \to \lnot revert
 \end{matrix*}$$
-Ok brainfart. Se vale la prima vale anche la seconda, monotonia. Nel caso di Forge, il ragionamento è che se non vale la seconda, allora non vale neanche la prima, che è il contrapositivo.
+Ok brainfart. Se vale la prima vale anche la seconda, monotonia. Nel caso di Forge, il ragionamento è che se non vale la seconda, allora non vale neanche la prima, che è il contropositivo.
 
 Fatta tutta la sezione *revert interne*. Per le revert esterne dovrebbe essere altrettanto semplice. E infatti lo era.
 
 Tra un po' faccio anche le altre due sezioni (not revert, nuovi metodi).
+
+Quelli not revert sono molto facili. C'era però un errore nella v13.
+
+**goal-not-change** v5 è da fare con più calma. Non posso leggere direttamente `goal`, quindi devo usare il trucchetto delle revert: arriviamo alla fine e non raggiungiamo l'obiettivo, quindi qualcuno fa `reclaim`, poi abbassiamo l'obiettivo e il proprietario fa `withdraw`.
+
+Onestamente mi manca solo quello della v5, di questa batch. Ok non era così difficile.
+
+Gli altri che devo fare:
+- Nuovi parametri
+- Qualcosa non si può fare
+- Destinatario sbagliato
+- Altri
+
+Nuovi parametri:
+- v6 **wd-full-balance**: `owner.balance`, `withdraw`, `owner.balance`, `eq`
+- v6 **wd-transfer-to-owner**: `owner.balance`, `withdraw`, `owner.balance`, `eq`
+
+Qualcosa non si può fare: tutti boh in realtà, come dimostri che qualcosa non si può fare in nessun modo?
+
+Destinatario sbagliato:
+- v13 **bal-decr-onlyif-wd-reclaim**: scade, `c.balance`, `donate`, `c.balance`, `lt`
+
+Tra l'altro anche **wd-full-balance** e **wd-transfer-to-owner** mi sembrano identici. Le ground truth sono uguali in tutte le versioni.
+
+Tra l'altro altro, l'ultima è nella categoria sbagliata.
+
+Sono solo tre. Sono solo tre e poi passo alle ultime.
+
+Ok. Finite anche queste tre. Ci sono 36 test forge in totale. Rimangono gli "altri":
+
+- v2 **reclaim-not-revert**: Reclaim phase can never be reached.
+- v21 **no-deadlock**: All methods always revert, and the contract can receive ETH when it address is specified in a coinbase transaction or in a `selfdestruct`, meaning the property is not vacuously true.
+- v19 **donation-inc-onlyif-donate**: `withdraw` transfers all donations to the owner's donation.
+- v19 **wd-empties-balance**: `withdraw` doesn't send funds.
+- v19 **wd-full-balance**: `withdraw` doesn't send funds.
+- v19 **donation-inc-onlyif-donate**: `withdraw` transfers all donations to the owner's donation.
+- v19 **wd-empties-balance**: `withdraw` doesn't send funds.
+- v19 **wd-full-balance**: `withdraw` doesn't send funds.
+- v15 **donation-inc-onlyif-donate**: `reclaim` swaps donations with the last donor who reclaimed their donation.
+- v16 **donate-not-dec-donation**: If the donation is odd, `donate` decreases donation instead of increasing it.
+- v16 **donation-dec-onlyif-reclaim**: `donate` can decrease donations. Additionally, a call to `withdraw` allows a reentrant call to `reclaim`. This causes the donation to decrease during a withdraw transaction.
+- v14 **donate-bal-inc**: `donate` sends the donation to the owner instead of modifying the balance.
+
+Sono 12. Quella della v2 è vera vacuamente. Ci sono due duplicati.
+
+
+- v21 **no-deadlock**: `selfdestruct`, triplo `succ||`.
+- v19 **donation-inc-onlyif-donate**: `donation[owner]`, `withdraw`, `donation[owner]`, `gt`
+- v19 **wd-empties-balance**: `withdraw`, `c.balance`
+- v19 **wd-full-balance**: già fatto
+- v15 **donation-inc-onlyif-donate**: due donatori, ... eh no, forse va corretta
+- v16 **donate-not-dec-donation**: dona pari, old, dona dispari, new, lt
+- v16 **donation-dec-onlyif-reclaim**: dona pari, old, dona dispari, new, lt
+- v14 **donate-bal-inc**: bal, dona, bal, lte
+
+E li faccio domani, oggi non ci penso neanche per sogno.

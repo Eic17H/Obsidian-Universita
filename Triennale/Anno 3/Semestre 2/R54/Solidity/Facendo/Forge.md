@@ -348,3 +348,13 @@ mkdir tempForge && cd tempForge && curl -L https://foundry.paradigm.xyz | bash &
 ```
 
 Da rivedere la differenza tra `block.number` e `block.timestamp`.
+
+---
+
+Quando si fa `vm.load`, i campi `immutable` non occupano slot.
+
+```Solidity
+bytes32 var = vm.load(address(contratto), bytes32(uint256(SLOT)));
+```
+
+I campi immutabili privati non si possono leggere direttamente. Sono nel bytecode, ma il bytecode varia a seconda del compilatore.
