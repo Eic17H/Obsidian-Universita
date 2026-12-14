@@ -1328,3 +1328,11 @@ Sono 12. Quella della v2 è vera vacuamente. Ci sono due duplicati.
 - v14 **donate-bal-inc**: bal, dona, bal, lte
 
 E li faccio domani, oggi non ci penso neanche per sogno.
+
+---
+
+Aspetta. **no-deadlock**. Ha nell'antecedente che il chiamante abbia donato. Nessuno può donare in v21. Quindi è vera.
+
+v14 andava aggiustata.
+
+Però ok. Però abbiamo finito. Tranne v15, che farò dopo.
