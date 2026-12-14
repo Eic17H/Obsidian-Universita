@@ -1336,3 +1336,87 @@ Aspetta. **no-deadlock**. Ha nell'antecedente che il chiamante abbia donato. Nes
 v14 andava aggiustata.
 
 Però ok. Però abbiamo finito. Tranne v15, che farò dopo.
+
+Vediamo questa v15:
+
+> Reclaims swap donations with the last donor who reclaimed their donation.
+
+```Solidity
+function reclaim() public { 
+	require(block.number > end_donate, "end donate");
+	require(address(this).balance < goal, "goal");
+	require(donation[msg.sender] > 0, "donation");
+
+	uint amount = donation[msg.sender];
+	if(oldDonor == address(0)) {
+		donation[msg.sender] = 0;
+	} else {
+		donation[msg.sender] = donation[oldDonor];
+		donation[oldDonor] = 0;
+	}
+	oldDonor = msg.sender;
+
+	(bool succ,) = msg.sender.call{value: amount}("");
+	require(succ, "external call");
+}
+```
+
+Notiamo che semplicemente questo non fa nulla di nuovo, azzera la donazione come al solito. Mettiamo che il primo non fa niente.
+
+```Solidity
+function reclaim() public { 
+	require(block.number > end_donate, "end donate");
+	require(address(this).balance < goal, "goal");
+	require(donation[msg.sender] > 0, "donation");
+
+	uint amount = donation[msg.sender];
+	if(oldDonor == address(0)) {
+		// donation[msg.sender] = 0;
+	} else {
+		donation[msg.sender] = donation[oldDonor];
+		donation[oldDonor] = 0;
+		(bool succ,) = msg.sender.call{value: amount}("");
+		require(succ, "external call");
+	}
+	oldDonor = msg.sender;
+}
+```
+
+Credo che così funzioni. I test SolCMC rimangono uguali, andrà bene.
+
+Quindi ora faccio questo test e ho finito.
+
+Voglio che `a` chiami `reclaim` e la sua donazione aumenti. Perché questo succeda, qualcuno prima di lui deve donare di più.
+
+```Solidity
+contract CrowdfundTest is Test {
+    function test_donation_inc_onlyif_donate() public {
+        address payable owner = payable(address(new EOA()));
+        address payable donorMore = payable(address(new EOA()));
+        address payable donorLess = payable(address(new EOA()));
+
+        vm.deal(donorMore, 2);
+        vm.deal(donorLess, 1);
+
+        Crowdfund crowdfund = new Crowdfund(...);
+
+        vm.prank(donorMore);
+        crowdfund.donate{value: 2}();
+        vm.prank(donorLess);
+        crowdfund.donate{value: 1}();
+
+        vm.roll(block.timestamp+100);
+        
+        vm.prank(donorMore);
+        crowdfund.reclaim();
+
+        uint oldDon = crowdfund.donation(donorLess);
+        vm.prank(donorLess);
+        crowdfund.reclaim();
+        uint newDon = crowdfund.donation(donorLess);
+
+        assertGt(newDon, oldDon);
+    }
+}
+```
+
