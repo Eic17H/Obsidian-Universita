@@ -257,3 +257,9 @@ E ora vediamo.
 ![[Pasted image 20261215000007.png]]
 
 Questa è la mia attività prima, voglio vedere dopo.
+
+## 15 dicembre
+
+Ho trovato la schermata che volevo della pull request. Volevo vedere se c'erano modifiche fuori dalle cartelle dei contratti che mi interessavano. C'erano, ma erano correzioni di typo e creazioni dei readme, quindi va comunque bene.
+
+Oggi farei il porting delle vecchie versioni di SRW sulla nuova implementazione, perché mancano ancora tutte quelle creative.

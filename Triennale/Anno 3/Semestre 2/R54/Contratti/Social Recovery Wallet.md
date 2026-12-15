@@ -1267,3 +1267,67 @@ E con questo il mio essere contorto è salvo. Devo adesso aggiornare tutte le ve
 Madonna. Madonna.
 
 Ho cambiato tutto e sembra funzionare ancora.
+
+---
+
+Facciamo il porting delle versioni creative. Per ora nella nuova implementazione ci sono solo questi:
+
+- **v1**: conformant to specification.
+- **v2**: all external methods always revert.
+- **v3**: all external methods have no code.
+- **v4**: all external methods revert when they should and have no other code.
+- **v5**: all external always revert and have no other code.
+- **v6**: guardian status isn't checked (all addresses behave as guardians).
+- **v7**: owner status isn't checked (all addresses behave as owners).
+- **v8**: recovery state isn't checked.
+- **v9**: guardian threshold isn't checked.
+- **v10**: guardian threshold is always `0`.
+- **v11**: external calls are to the owner.
+- **v12**: external calls are to `address(0)`.
+- **v13**: external calls are to an address stored in a constant, which is `address(0)`.
+- **v14**: the owner is always treated as a guardian.
+- **v15**: all guardians are always treated as owners.
+- **v16**: only guardians can call `executeExternalTx`.
+- **v17**: the initial owner is a guardian at construction.
+
+Vediamo quelli della versione vecchia che andrebbero portati qui.
+
+- **v2**: removed guardian management.
+- **v3**: owner cannot be changed.
+- **v4**: recovery changes the owner to the guardian that initiated the recovery process.
+- **v5**: if the current owner isn't the first owner, recovery changes the owner to the first owner.
+- **v9**: after recovery, the old owner replaces the guardian that initiated the recovery.
+- **v10**: after recovery, the guardian that initiated the recovery becomes the owner, and the proposed owner becomes a guardian.
+- **v12**: the number of guardians supporting the recovery has an upper limit equal to double the lower threshold.
+- **v13**: the threshold of guardians supporting the recovery is treated as an upper bound instead of a lower bound.
+- **v18**: `executeExternalTx` is reentrant.
+- **v20**: methods don't revert.
+- **v21**: when the contract checks whether an address is a guardian, that address becomes a guardian.
+- **v22**: methods with the modifier `onlyGuardian` won't revert if the caller isn't a guardian, but they won't do anything.
+
+Ok ok ok. Molto carine. La v21 non saprei se vale la pena farla, sfruttava `isGuardian`. Ma sì dai.
+
+Quindi avrei:
+
+- **v18**: guardian management methods do nothing.
+- **v19**: recovery methods do nothing.
+- **v20**: after recovery, the guardian that initiated the recovery is the new owner, and the proposed owner becomes a guardian.
+- **v21**: after recovery, if the current owner isn't the original owner, the new owner is the original owner.
+- **v22**: the number of guardians supporting the recovery has an upper limit equal to double the lower threshold.
+- **v23**: the guardian threshold is used as an upper limit.
+- **v24**: reentrant `executeExternalTx`.
+- **v25**: methods don't revert.
+- **v26**: if the caller isn't a guardian, `onlyGuardian` methods will do nothing instead of reverting.
+- **v27**: when the contract checks whether an address is a guardian, that address becomes a guardian.
+
+La ground truth sarà difficile da fare.
+
+A parte che credevo di aver aggiustato la spec Certora perché andasse bene con la nuova versione e non era vero.
+
+Doveva essere una cosa semplice. Invece ci sta volendo un sacco ad adattarlo. Non so bene cosa sia cambiato, il processo dovrebbe essere lo stesso.
+
+Ok il problema è che controllo lo status di proprietario con `executeExternalTx`, che in quanto chiamata esterna può revertire per havoc.
+
+È un po' un casino. Proof of concept, proof of concept.
+
+Almeno metto le versioni facili.
