@@ -149,7 +149,7 @@ L'altra cosa che probabilmente non so fare è rimettere le footnote.
 
 Prima di parlare di queste cose devo vedere bene cosa fa il mio `creaReadme` e tenerlo in considerazione. Magari propongo anche di rifare i Makefile.
 
-## 8 Novembre
+## 8 Dicembre
 
 * Escrow: finito tutto + forge
 * Crowdfund: finito tutto + forge
@@ -195,3 +195,65 @@ Eh sono tanti. Forse troppi. Sono tipo 50. Ok che alcuni saranno già fatti, ma 
 Il peggio è che non ho capito se ho capito. L'unica cosa che cambierebbe è che tutti i booleani nei miei assert andrebbero negati.
 
 Sto anche notando adesso che VSCode nel browser ha un "terminale". Credo sia un computer da remoto. Hai due opzioni, immagino abbia un massimo mensile di utilizzo come Copilot. Il problema è che sono in mezzo al nulla e non prende.
+
+## 14 dicembre
+
+Ho finito tutto con Forge. Diciamo che non ho tanta voglia di ricontrollare la ground truth di HTLC, e non so se ha senso avere dubbi. Cedo e chiedo a Copilot. Ok c'era roba vacua, il solito.
+
+Adesso posso davvero far girare tutti i test, e fare la PR.
+
+Come siamo messi a `UNK`? Crowdfund ed Escrow stanno bene. HTLC pure. Bet pure. Vesting Wallet. Ok dai. Lo farei girare volentieri sul computer più potente su WSL ma non so se voglio sprecare tempo a compilare solc che poi tanto non funziona. Nel peggiore dei casi ci vogliono 6 ore. Spero di no.
+
+Cosa scrivo nella PR?
+
+> Update Bet (tokenless), Crowdfund, Escrow, HTLC, Vesting Wallet; fix Certora parser to support `satisfy` and multiple rules.
+
+Se è troppo lungo:
+
+> Update five use cases, fix Certora parser to support `satisfy` and multiple rules.
+
+Se è troppo lungo:
+
+> Update five use cases, fix Certora parser to support `satisfy`.
+
+Nella descrizione, se il titolo va abbreviato:
+
+> Update five use cases:
+> - Bet (tokenless)
+> - Crowdfund
+> - Escrow
+> - HTLC
+> - Vesting Wallet
+>
+> Fix Certora parser to correctly parse results from files containing `satisfy` and from files containing multiple rules.
+
+Ti dico che z3 è troppo lento, anche con 120 secondi dà tutto `UNK`, quindi faccio con eld e mi tengo gli unk su z3.
+
+Nel mentre mi conviene pianificare cosa fare dopo. Essenzialmente vediamo le altre branch:
+- Call Wrapper
+- Deposit (ETH)
+- Deposit (ERC20)
+- Lottery
+- Bank (tokenless)
+
+Call Wrapper c'è poco e niente da fare. A Deposit mancano test SolCMC che vedo se fare. Chiederò a Bartoletti se ne vale la pena. Lottery ho finito, non è perfetto ma va benissimo. Bank fa quasi pena, a seconda di quello che dice Bartoletti vedo se aggiustarlo o tenerlo così.
+
+Nel mentre, VW è tutto `UNK` anche con Eldarica a 120s. Non proprio tutto ma quasi. Magari anche questo può essere considerato un risultato interessante.
+
+Le altre branch sono i miei contratti: Murra, Tris e SRW. A Murra mancano molte specifiche, anche a Tris. Quindi se voglio darmi da fare posso fare quello. Non in questo momento perché stanno girando quelli di VW.
+
+SRW ovviamente ne parlo col professore e vediamo.
+
+È il momento. Pull request.
+
+![[Pasted image 20261214235418.png]]
+
+Speriamo bene. Direi che è meglio il titolo corto.
+
+![[Pasted image 20261214235757.png]]
+
+E ora vediamo.
+
+![[Pasted image 20261215000007.png]]
+
+Questa è la mia attività prima, voglio vedere dopo.

@@ -466,4 +466,44 @@ Diciamo che va bene.
 - **win-timeout**: A timeout correctly identifies the winner of the game.
 - **win-score**: The score correctly identifies the winner of the game
 
-Ah va già bene. Se il mio successore vorrò scriverle meglio faccia pure.
+Ah va già bene. Se il mio successore vorrà scriverle meglio faccia pure.
+
+---
+
+Vediamo come farle tutte.
+
+Con SolCMC:
+- **bet-not-score-same-prediction**: macchina di stati con le postghost
+- **bet-not-score-wrong-prediction**: stessa cosa?
+- **bet-score**: stessa cosa?
+- **can-play**: boh
+- **can-win-0**: fatto
+- **can-win-1**: fatto
+- **cannot-play-end**: postghost con un'assert
+- **cannot-play-five**: postghost con un'assert
+- **cannot-play-round**: postghost con un'assert?
+- **cannot-play-timeout**: postghost con un'assert
+- **no-tie**: fatto
+- **pay-loser-fairly**: postghost?
+- **pay-winner-fairly**: postghost?
+- **win-timeout**: boh
+- **win-score**: facile? assert nello stato finale?
+
+Con Certora:
+- **bet-not-score-same-prediction**: non so se posso fare qualche trick con lo storage e multipli ambienti, secondo me sorge il problema dello stato iniziale invalido
+- **bet-not-score-wrong-prediction**: stessa cosa
+- **bet-score**: stessa cosa?
+- **can-play**: dovrebbe essere semplice
+- **can-win-0**: fatto
+- **can-win-1**: fatto
+- **cannot-play-end**: facile
+- **cannot-play-five**: facile
+- **cannot-play-round**: boh chiama due volte e vedi se reverta?
+- **cannot-play-timeout**: ehh boh c'è da vedere il codice
+- **no-tie**: o l'ho fatto o è semplice
+- **pay-loser-fairly**: non lo so se posso vedere lo stato del contratto e usare un hook
+- **pay-winner-fairly**: uguale
+- **win-timeout**: boh
+- **win-score**: boh?
+
+C'è anche da vedere quali *voglio* fare. Ora che non ho presente il codice viene male.
