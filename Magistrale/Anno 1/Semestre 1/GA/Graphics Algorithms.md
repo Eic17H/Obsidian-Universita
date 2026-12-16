@@ -17,6 +17,27 @@ cssclasses:
 	* [[Trapezoidal map]]
 * [[Voronoi diagram]]
 
+Da rifare:
+- Convex hull
+	- CH is a polygon
+	- CH algorithm
+- Triangulation
+	- Convex decomposition
+	- Slow algorithm
+	- Sweeping line algorithm
+	- Delaunay algorithm
+- Range searching
+	- KDE tree
+	- Range tree
+- Point location
+	- Slab
+	- Trapezoidal map
+- Voronoi diagram
+- Support
+	- Monotone polygon
+- Data structures
+	- DCEL
+
 Teams: `7ty3rx1`
 
 #materia
