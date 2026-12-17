@@ -874,8 +874,8 @@ Quindi provo con Z3. Nella stessa quantità di tempo, Z3 dà UNK. Anche in 120s.
 
 Comunque, mi si è rotto il laptop. Non potrò portarlo in giro. Quindi se voglio fare tirocinio fuori casa, non posso testare il codice. Quindi mi conviene capire cosa posso scrivere come resoconto di questo contratto, così lo faccio dal tablet:
 
-- [[Social Recovery Wallet#Satisfy e assert|Satisfy e assert]]: Durante il colloquio è emersa la questione dell'utilizzo di Satisfy, e del suo utilizzo insieme ad Assert. Bartoletti pensava non fosse mai necessario, e io ho detto che mi ricordavo ci fosse una singola proprietà di un contratto che ne aveva bisogno, ma non ricordavo quale. Era proprio SRW.
-- [[Social Recovery Wallet#Certora e hashing (parte interessante)|Hashing]]: La parte più importante di questo contratto, le peripezie con l'hashing e Certora.
+- [[Triennale/Anno 3/Semestre 2/R54/Contratti/Social Recovery Wallet#Satisfy e assert|Satisfy e assert]]: Durante il colloquio è emersa la questione dell'utilizzo di Satisfy, e del suo utilizzo insieme ad Assert. Bartoletti pensava non fosse mai necessario, e io ho detto che mi ricordavo ci fosse una singola proprietà di un contratto che ne aveva bisogno, ma non ricordavo quale. Era proprio SRW.
+- [[Triennale/Anno 3/Semestre 2/R54/Contratti/Social Recovery Wallet#Certora e hashing (parte interessante)|Hashing]]: La parte più importante di questo contratto, le peripezie con l'hashing e Certora.
 
 #### Certora
 

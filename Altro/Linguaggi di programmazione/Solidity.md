@@ -33,7 +33,7 @@ icon: solidity.png
 - <span class="r54">[[HTLC]]</span>
 - <span class="r54">[[Lending Protocol]]</span>
 - <span class="r54">[[Lottery]]</span>
-- <span class="r54">[[Social Recovery Wallet]]</span>
+- <span class="r54">[[Triennale/Anno 3/Semestre 2/R54/Contratti/Social Recovery Wallet]]</span>
 - <span class="r54">[[Tic Tac Toe]]</span>
 - <span class="r54">[[Murra]]</span>
 
