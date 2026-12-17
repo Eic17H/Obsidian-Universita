@@ -2,7 +2,7 @@
 cssclasses:
   - ip
 ---
-[[Edge detection]] [[Istogramma]] [[Regioni]]
+[[Edge detection]] [[Istogramma]] [[Magistrale/Anno 1/Semestre 1/IP/Teoria/Segmentazione/Regioni|Regioni]]
 
 • Segmentation separates an image into meaningful regions or
 objects.
