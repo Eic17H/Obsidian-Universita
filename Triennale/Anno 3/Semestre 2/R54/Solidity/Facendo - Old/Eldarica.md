@@ -15,3 +15,5 @@ L'altro vincolo è che uno e solo uno dei letterali deve essere vero, tutti gli 
 Queste due proprietà le rendono equivalenti a implicazioni il cui conseguente è formato solo da una lettera proposizionale $\lnot A \lor B \lor \lnot C$ equivale a $A \lor \lnot B \to C$.
 
 ## Cosa fa
+
+#hidden

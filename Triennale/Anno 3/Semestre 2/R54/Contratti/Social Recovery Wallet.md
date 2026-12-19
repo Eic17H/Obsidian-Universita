@@ -1188,8 +1188,6 @@ La versione **-variable** della proprietà è come segue:
 
 > If enough guardians saved in `guardianHashList` (as specified by the threshold) agree on the same new owner, they have a way to change `owner` to their address by calling `executeRecovery`.
 
-[[Riguardo SRW|La incollo qui]].
-
 ---
 
 Adesso vorrei definire bene le nuove proprietà:
@@ -1331,3 +1329,7 @@ Ok il problema è che controllo lo status di proprietario con `executeExternalTx
 È un po' un casino. Proof of concept, proof of concept.
 
 Almeno metto le versioni facili.
+
+---
+
+C'era un contratto in cui alcune versioni aggiungevano metodi, c'era un metodo che esistendo fregava SolCMC perché preghost e postghost sono molto limitanti. Essenzialmente volevo mettere ghost prima e dopo ogni metodo con certe caratteristiche, e posso solo dare la lista di tutti i metodi che hanno quelle caratteristiche in v1, il tool non può aggiornare la lista a seconda della versione. Da tenere a mente perché potrei riportare alla luce lo stesso problema qui.
