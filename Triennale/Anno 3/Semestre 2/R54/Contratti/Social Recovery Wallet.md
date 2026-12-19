@@ -1377,3 +1377,13 @@ E tre versioni:
 - **a** è uno in meno del normale, ma **auth** riaggiunge uno, quindi autentica giusto.
 
 Non mi sembra troppo più contorto di **Mutex Safe** e **Mutex Unsafe**.
+
+Boh speriamo che vada bene, per ora li faccio.
+
+È stato brutto, perché dovevo usare il makefile a cui non piace la mia installazione di Certora. E poi non c'è l'iniettore delle specifiche SolCMC, devi farlo a mano. È per questo che è così utile averne una sola versione.
+
+C'è un problema di fondo. I clash dell'hash.
+
+Inoltre mi sono reso conto che perché questo funzioni dovrei hashare anche l'indirizzo del proprietario. Oppure posso semplificare un po' le proprietà.
+
+In più non sono sicuro che questa sia una regressione corretta del concetto, da vedere.
