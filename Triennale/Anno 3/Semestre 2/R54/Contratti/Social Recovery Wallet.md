@@ -1228,7 +1228,7 @@ Sono tante. E un paio non so bene come definirle, devo decidere i dettagli.
 
 ---
 
-## Disastro
+### Disastro
 
 Disastro. Disastro. Non so come ho fatto.
 
@@ -1267,6 +1267,8 @@ Madonna. Madonna.
 Ho cambiato tutto e sembra funzionare ancora.
 
 ---
+
+### Versioni
 
 Facciamo il porting delle versioni creative. Per ora nella nuova implementazione ci sono solo questi:
 
@@ -1333,3 +1335,45 @@ Almeno metto le versioni facili.
 ---
 
 C'era un contratto in cui alcune versioni aggiungevano metodi, c'era un metodo che esistendo fregava SolCMC perché preghost e postghost sono molto limitanti. Essenzialmente volevo mettere ghost prima e dopo ogni metodo con certe caratteristiche, e posso solo dare la lista di tutti i metodi che hanno quelle caratteristiche in v1, il tool non può aggiornare la lista a seconda della versione. Da tenere a mente perché potrei riportare alla luce lo stesso problema qui.
+
+---
+
+### Regression test
+
+Vediamo il regression test. Una cosa da regredire è sicuramente lo split variabile-comportamento.
+
+Non so se è molto semplice, ma potrei fare una cosa del genere:
+- La variabile **a** tiene l'owner;
+- Il metodo **setOwner** permette, una sola volta, di selezionare l'owner;
+- Il metodo **authOwner** autentica correttamente il proprietario di **a** e di **setOwner**;
+- Il metodo **authOwnerVariable** autentica il proprietario di **a**;
+- Il metodo **authOwnerMethod** autentica il proprietario di **setOwner**.
+
+No aspetta così non funziona non ha senso. Dovrei avere invece solo **setOwner** e **authOwner**, e le due proprietà **auth-owner** **auth-owner-variable**, e quattro versioni.
+
+Però vedo che ogni regression test ha una sola versione.
+
+Vedo anche però che ci sono i test **Mutex Safe** e **Mutex Unsafe**, che sono essenzialmente la **v1** e la **v2** dello stesso test. Anche **Reentrancy** e **Reentrancy View**.
+
+Quindi potrei fare:
+
+- **Auth Address**
+- **Auth Address Variable**
+- **Auth Address Transaction**
+- **Auth Address None**
+
+Magari il terzo no.
+
+Vedo che il mio collega ha fatto diversi regression test. Però non ha lavorato su un solo contratto principale quindi non saprei.
+
+L'idea comunque sarebbe quindi di fare per ogni versione:
+- Indirizzo **a**
+- Metodo **auth**
+- Metodo **set**
+
+E tre versioni:
+- Tutto normale.
+- **a** è corretto ma **auth** autentica chiunque.
+- **a** è uno in meno del normale, ma **auth** riaggiunge uno, quindi autentica giusto.
+
+Non mi sembra troppo più contorto di **Mutex Safe** e **Mutex Unsafe**.

@@ -38,3 +38,11 @@ Quindi cose da fare nell'immediato:
 - Farmi una spiegazione di EVM
 
 Terrò tutte e tre in parallelo per avere varietà. Gli appunti credo di metterli nella cartella della tesi e non in quella del tirocinio.
+
+## 19 dicembre
+
+Vediamo questi regression test. In poche parole sono dei contratti molto semplice, come aveva detto Bartoletti. Per esempio, ce n'è uno che controlla che, date due variabili $a$ e $b$, e una costate $c=3$, se $b=c$, allora $ab=ac$.
+
+Alcuni hanno la v1 nella root del test, altri in `/versions`. Mi pare che il primo caso sia quello più recente.
+
+Come i contratti, i regression test hanno proprietà e specifiche in SolCMC e Certora (e Hardhat e Halmos).
