@@ -22,6 +22,37 @@ I dettagli saranno concordati con il responsabile del progetto.
 
 ![[Altro/Linguaggi di programmazione/Solidity]]
 
+Come dovrei davvero organizzare l'indice:
+- Imparando
+	- Introduzione (con EVM)
+	- Valori (con Ether)
+	- Funzioni (con condizionali?)
+	- Contratti
+	- Ereditarietà
+	- Errori (assert e require)
+- Facendo
+	- Solidity
+		- Keccac256
+	- SolCMC
+	- Certora
+		- CVL
+	- Forge
+- Contratti
+	- I primi cinque
+		- Escrow
+		- Bet
+		- Vesting Wallet
+		- Crowdfund
+		- HTLC
+	- Quelli fatti male
+		- Call Wrapper
+		- Deposit
+		- Lending Protocol
+	- I miei originali
+		- Tic Tac Toe
+		- Murra
+	- Quello della tesi
+		- Social Recovery Wallet
 ## Concetto
 
 Noi prendiamo dei contratti di Solidity e scriviamo dei test riguardo a quei contratti.

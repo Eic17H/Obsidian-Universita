@@ -874,8 +874,8 @@ Quindi provo con Z3. Nella stessa quantità di tempo, Z3 dà UNK. Anche in 120s.
 
 Comunque, mi si è rotto il laptop. Non potrò portarlo in giro. Quindi se voglio fare tirocinio fuori casa, non posso testare il codice. Quindi mi conviene capire cosa posso scrivere come resoconto di questo contratto, così lo faccio dal tablet:
 
-- [[Social Recovery Wallet#Satisfy e assert|Satisfy e assert]]: Durante il colloquio è emersa la questione dell'utilizzo di Satisfy, e del suo utilizzo insieme ad Assert. Bartoletti pensava non fosse mai necessario, e io ho detto che mi ricordavo ci fosse una singola proprietà di un contratto che ne aveva bisogno, ma non ricordavo quale. Era proprio SRW.
-- [[Social Recovery Wallet#Certora e hashing (parte interessante)|Hashing]]: La parte più importante di questo contratto, le peripezie con l'hashing e Certora.
+- [[Triennale/Anno 3/Semestre 2/R54/Contratti/Social Recovery Wallet#Satisfy e assert|Satisfy e assert]]: Durante il colloquio è emersa la questione dell'utilizzo di Satisfy, e del suo utilizzo insieme ad Assert. Bartoletti pensava non fosse mai necessario, e io ho detto che mi ricordavo ci fosse una singola proprietà di un contratto che ne aveva bisogno, ma non ricordavo quale. Era proprio SRW.
+- [[Triennale/Anno 3/Semestre 2/R54/Contratti/Social Recovery Wallet#Certora e hashing (parte interessante)|Hashing]]: La parte più importante di questo contratto, le peripezie con l'hashing e Certora.
 
 #### Certora
 
@@ -1188,8 +1188,6 @@ La versione **-variable** della proprietà è come segue:
 
 > If enough guardians saved in `guardianHashList` (as specified by the threshold) agree on the same new owner, they have a way to change `owner` to their address by calling `executeRecovery`.
 
-[[Riguardo SRW|La incollo qui]].
-
 ---
 
 Adesso vorrei definire bene le nuove proprietà:
@@ -1230,7 +1228,7 @@ Sono tante. E un paio non so bene come definirle, devo decidere i dettagli.
 
 ---
 
-## Disastro
+### Disastro
 
 Disastro. Disastro. Non so come ho fatto.
 
@@ -1269,6 +1267,8 @@ Madonna. Madonna.
 Ho cambiato tutto e sembra funzionare ancora.
 
 ---
+
+### Versioni
 
 Facciamo il porting delle versioni creative. Per ora nella nuova implementazione ci sono solo questi:
 
@@ -1361,3 +1361,56 @@ C'è una pecca. Guardiamo **can-change-owner** e **recov-can-happen**. La prima 
 
 Per ora mi accontenterei. Anche perché la generalità della seconda è quello che rende interessante la specifica, e la prima è facile da specificare.
 
+C'era un contratto in cui alcune versioni aggiungevano metodi, c'era un metodo che esistendo fregava SolCMC perché preghost e postghost sono molto limitanti. Essenzialmente volevo mettere ghost prima e dopo ogni metodo con certe caratteristiche, e posso solo dare la lista di tutti i metodi che hanno quelle caratteristiche in v1, il tool non può aggiornare la lista a seconda della versione. Da tenere a mente perché potrei riportare alla luce lo stesso problema qui.
+
+---
+
+### Regression test
+
+Vediamo il regression test. Una cosa da regredire è sicuramente lo split variabile-comportamento.
+
+Non so se è molto semplice, ma potrei fare una cosa del genere:
+- La variabile **a** tiene l'owner;
+- Il metodo **setOwner** permette, una sola volta, di selezionare l'owner;
+- Il metodo **authOwner** autentica correttamente il proprietario di **a** e di **setOwner**;
+- Il metodo **authOwnerVariable** autentica il proprietario di **a**;
+- Il metodo **authOwnerMethod** autentica il proprietario di **setOwner**.
+
+No aspetta così non funziona non ha senso. Dovrei avere invece solo **setOwner** e **authOwner**, e le due proprietà **auth-owner** **auth-owner-variable**, e quattro versioni.
+
+Però vedo che ogni regression test ha una sola versione.
+
+Vedo anche però che ci sono i test **Mutex Safe** e **Mutex Unsafe**, che sono essenzialmente la **v1** e la **v2** dello stesso test. Anche **Reentrancy** e **Reentrancy View**.
+
+Quindi potrei fare:
+
+- **Auth Address**
+- **Auth Address Variable**
+- **Auth Address Transaction**
+- **Auth Address None**
+
+Magari il terzo no.
+
+Vedo che il mio collega ha fatto diversi regression test. Però non ha lavorato su un solo contratto principale quindi non saprei.
+
+L'idea comunque sarebbe quindi di fare per ogni versione:
+- Indirizzo **a**
+- Metodo **auth**
+- Metodo **set**
+
+E tre versioni:
+- Tutto normale.
+- **a** è corretto ma **auth** autentica chiunque.
+- **a** è uno in meno del normale, ma **auth** riaggiunge uno, quindi autentica giusto.
+
+Non mi sembra troppo più contorto di **Mutex Safe** e **Mutex Unsafe**.
+
+Boh speriamo che vada bene, per ora li faccio.
+
+È stato brutto, perché dovevo usare il makefile a cui non piace la mia installazione di Certora. E poi non c'è l'iniettore delle specifiche SolCMC, devi farlo a mano. È per questo che è così utile averne una sola versione.
+
+C'è un problema di fondo. I clash dell'hash.
+
+Inoltre mi sono reso conto che perché questo funzioni dovrei hashare anche l'indirizzo del proprietario. Oppure posso semplificare un po' le proprietà.
+
+In più non sono sicuro che questa sia una regressione corretta del concetto, da vedere.

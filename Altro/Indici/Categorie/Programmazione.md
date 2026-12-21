@@ -190,13 +190,14 @@
 * <span class="r54">[[Contratti]]</span>
 ### Facendo
 * <span class="r54">[[Triennale/Anno 3/Semestre 2/R54/Solidity/Facendo - Old/Solidity|Solidity]]</span>
-* <span class="r54">[[Triennale/Anno 3/Semestre 2/R54/Solidity/Facendo - Old/SolCMC]]</span>
+* <span class="r54">[[Triennale/Anno 3/Semestre 2/R54/Solidity/Facendo/SolCMC]]</span>
 	* <span class="r54">[[Z3]]</span>
 	* <span class="r54">[[Eldarica]]</span>
 * <span class="r54">[[Triennale/Anno 3/Semestre 2/R54/Solidity/Facendo - Old/Certora]]</span>
 	* <span class="r54">[[Struttura di una specifica]]</span>
 	* <span class="r54">[[Triennale/Anno 3/Semestre 2/R54/Solidity/Facendo - Old/Certora/Tipi]]</span>
 	* <span class="r54">[[Triennale/Anno 3/Semestre 2/R54/Solidity/Facendo - Old/Certora/Formalità]]</span>
+* [[Forge]]
 
 ## Image processing
 

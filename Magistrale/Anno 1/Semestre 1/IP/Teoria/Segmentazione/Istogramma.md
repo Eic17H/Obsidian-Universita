@@ -49,7 +49,7 @@ Questo algoritmo funziona bene quando c'è una valle netta che separa le mode.
 
 C'è anche un altro metodo, il metodo di Otsu, che trova la soglia globale migliore. Si basa su questa domanda: nella segmentazione dobbiamo trovare se assegnare un pixel a una classe o un'altra, usando solo il livello di grigio. Può essere visto come una sorta di problema decisionale. Quindi dobbiamo provare a minimizzare l'errore che commettiamo nell'assegnazione di un pixel a una classe o a un'altra. Se l'assegnazione è fatta bene, i pixel sono stati assegnati in modo tale che i pixel che appartengono a una classe sono simili tra di loro, cioè se valutiamo la varianza dei livelli di grigio presenti in ogni classe, questa deve essere bassa. In più, le classi devono essere diverse tra loro, quindi la varianza tra le classi deve essere alta.
 
-Il metodo di Otsu trova la soglia che minimizza la varianza intra-classe e massimizza la varianza inter-classe. Copia l'algoritmo dalle #slide. Ci sono 7 slide di algoritmo.
+Il metodo di Otsu trova la soglia che **minimizza la varianza intra-classe** e **massimizza la varianza inter-classe**. Copia l'algoritmo dalle #slide. Ci sono 7 slide di algoritmo.
 
 Il metodo di Otsu è stato poi esteso a istogrammi con più di due mode.
 
@@ -64,4 +64,4 @@ Vediamo la seconda: #todo
 
 ![[Pasted image 20261119120027.png]]
 
-Un altro modo era la [[Morfologia matematica|trasformazione top-hat]].
+Un altro modo era la [[Morfologia grayscale#Top-hat e bottom-hat|trasformazione top-hat]].

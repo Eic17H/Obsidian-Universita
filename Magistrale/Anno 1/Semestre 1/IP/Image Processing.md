@@ -2,7 +2,7 @@
 cssclasses:
   - ip
 ---
-Metterò in ordine entro il parziale del 5 novembre.
+Metterò in ordine entro il parziale del 5 novembre. (non è stato vero)
 ## Indice
 
 ### Teoria
@@ -20,10 +20,15 @@ Metterò in ordine entro il parziale del 5 novembre.
 * [[Dominio delle frequenze]]
 * [[Magistrale/Anno 1/Semestre 1/IP/Teoria/Trasformata di Fourier|Trasformata di Fourier]]
 * [[Morfologia matematica]]
+	* [[Morfologia grayscale]]
 * [[Magistrale/Anno 1/Semestre 1/IP/Teoria/Segmentazione|Segmentazione]]
 	* [[Edge detection]]
 	* [[Istogramma]]
-	* [[Regioni]]
+	* [[Magistrale/Anno 1/Semestre 1/IP/Teoria/Segmentazione/Regioni|Regioni]]
+* [[Descrizione]]
+	* [[Bordi]]
+	* [[Magistrale/Anno 1/Semestre 1/IP/Teoria/Descrizione/Regioni|Regioni]]
+	* [[Riconoscimento]]
 ### Lab
 * [[Rappresentazione delle immagini]]
 * [[Aritmetica delle immagini]]
