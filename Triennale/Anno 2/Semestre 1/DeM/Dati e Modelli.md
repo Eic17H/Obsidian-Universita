@@ -10,7 +10,7 @@ Ho però le mie tesine.
 	* [[Triennale/Anno 2/Semestre 1/DeM/Tesine/Ottimizzazione/Ottimizzazione|Cos'è]]
 	* [[Ottimizzazione discreta]]
 	* [[Solver|Come si fa]]
-* [[Regressione]]
+* [[Triennale/Anno 2/Semestre 1/DeM/Tesine/Regressione]]
 	* [[Regressione lineare|Cos'è]]
 * [[Simulazione]]
 
