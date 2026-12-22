@@ -6,7 +6,7 @@ cssclasses:
 
 ### Comprensione del contratto
 
-Concettualmente, è un salvadanaio. Ci sono due tipi di utente: proprietario e guardiani. Il proprietario ha una password, se la perde i guardiani possono eleggere unanimamente un nuovo utente. Questo salvadanaio non è un salvadanaio, avevo capito male. Anziché usare il proprio conto per fare affari con altri, il proprietario può usare il salvadanaio come tramite, cioè invia comandi al salvadanaio e quello li esegue come se fosse l'utente stesso. Il proprietario può rimuovere guardiani: richiede la rimozione, aspetta tre giorni, dopo tre giorni la può annullare oppure può nominare un sostituto, solo se nomina un sostituto il guardiano viene rimosso e sostituito.
+Concettualmente, è un salvadanaio. Ci sono due tipi di utente: proprietario e guardiani. Il proprietario ha una password, se la perde i guardiani possono eleggere unanimamente un nuovo utente. Questo salvadanaio non è un salvadanaio, avevo capito male. Anziché usare il proprio conto per fare affari con altri, il proprietario può usare il salvadanaio come tramite, cioè invia comandi al salvadanaio e quello li esegue come se fosse l'utente stesso. Il proprietario può rimuovere guardiani: richiede la rimozione, aspetta tre giorni, dopo tre giorni la può annullare oppure può nominare un sostituto, solo se nomina un sostituto il `guardiano` viene rimosso e sostituito.
 
 Le proprietà sono:
 * **no-recov**: Il recupero è impossibile (falso).
@@ -1333,6 +1333,33 @@ Ok il problema è che controllo lo status di proprietario con `executeExternalTx
 Almeno metto le versioni facili.
 
 ---
+
+Direi che conviene finire le proprietà.
+
+- **can-change-guardian**: It's possible for addresses to start and stop behaving as guardians.
+- **can-change-guardian-variable**: `guardianHashList` can change.
+- **can-change-owner**: It's possible for addresses to start and stop behaving as owners.
+- **can-change-owner-variable**: `owner` can change.
+- **only-one-owner**: Only one address can behave as the owner at one time.
+- **recov-can-cancel**: If a call to `cancelRecovery()` is followed by `executeRecovery()` with no in-between calls, the same address behaves as the owner before and after the transaction.
+- **recov-can-cancel-revert**: If a call to `cancelRecovery()` is followed by `executeRecovery()` with no in-between calls, the latter reverts.
+- **recov-can-cancel-variable**: If a call to `cancelRecovery()` is followed by `executeRecovery()` with no in-between calls, the value of `owner` should be the same before and after the transaction.
+- **recov-can-happen**: If enough addresses that behave as guardians (as specified by the threshold) agree on the same new owner, they have a way to make that address behave as the owner by calling `executeRecovery`.
+- **recov-can-happen-variable**: If enough guardians saved in `guardianHashList` (as specified by the threshold) agree on the same new owner, they have a way to change `owner` to their address by calling `executeRecovery`.
+- **recov-requires-guardian-variable**: If the recovery state (value of `inRecovery`, `supportingGuardianCount`, `supportingGuardians`, `proposedOwner` or `round`) changes, the caller is a guardian as specified by `guardianHashList`.
+- **recov-threshold**: If not enough addresses that behave as guardians (as specified by the threshold) have called `initiateRecovery` or `supportRecovery` when `executeRecovery` is called, then the same address behaves as the owner before and after the call.
+- **recov-threshold-variable**: If not enough addresses that behave as guardians (as specified by the threshold) have called `initiateRecovery` or `supportRecovery`, then calling `executeRecovery` doesn't change the value of `owner`.
+- **removal-can-cancel**: If `executeGuardianRemoval` is called after `cancelGuardianRemoval` with no in-between calls, the set of addresses that behave as guardians doesn't change.
+- **removal-can-cancel-revert**: If `executeGuardianRemoval` is called after `cancelGuardianRemoval` with no in-between calls, it will revert.
+- **removal-can-cancel-variable**: If `executeGuardianRemoval` is called after `cancelGuardianRemoval` with no in-between calls, `guardianHashList` doesn't change.
+- **removal-can-happen**: The owner has a way to change the list of addresses that behave as guardians by calling `executeGuardianRemoval`.
+- **removal-can-happen-variable**: The owner has a way to change `guardianHashList` by calling `executeGuardianRemoval`.
+- **removal-requires-owner**: If the list of addresses that behave as guardians changes after a transaction, the caller is `owner`.
+- **removal-requires-owner-variable**: If `guardianHashList` changes after a transaction, the caller is `owner`.
+
+C'è una pecca. Guardiamo **can-change-owner** e **recov-can-happen**. La prima è un sottoinsieme della seconda. E la seconda forse è troppo generale.
+
+Per ora mi accontenterei. Anche perché la generalità della seconda è quello che rende interessante la specifica, e la prima è facile da specificare.
 
 C'era un contratto in cui alcune versioni aggiungevano metodi, c'era un metodo che esistendo fregava SolCMC perché preghost e postghost sono molto limitanti. Essenzialmente volevo mettere ghost prima e dopo ogni metodo con certe caratteristiche, e posso solo dare la lista di tutti i metodi che hanno quelle caratteristiche in v1, il tool non può aggiornare la lista a seconda della versione. Da tenere a mente perché potrei riportare alla luce lo stesso problema qui.
 
