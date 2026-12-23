@@ -60,7 +60,7 @@
 <span class="fdi">[[Overflow]]</span>
 <span class="fdi">[[Virgola mobile]]</span>
 <span class="dem">[[Triennale/Anno 2/Semestre 1/DeM/Tesine/Ottimizzazione]]</span>
-<span class="dem">[[Regressione]]</span>
+<span class="dem">[[Triennale/Anno 2/Semestre 1/DeM/Tesine/Regressione]]</span>
 <span class="dem">[[Simulazione]]</span>
 <span class="dem">[[Solver]]</span>
 <span class="dem">[[Regressione lineare]]</span>

@@ -1,0 +1,5 @@
+Concetto: certe volte le specifiche in prosa del contratto descrivono il comportamento del contratto, senza specificarne un'implementazione, ma le specificazioni SolCMC/Certora si aspettano l'esistenza di determinate variabili. Questo porta a due problemi:
+- Le implementazioni del contratto devono necessariamente usare determinati identificatori per le variabili, anche in casi in cui il comportamento corretto si può implementare senza l'utilizzo di queste variabili.
+- Un contratto malevolo può assegnare i valori corretti alle variabili, ma far funzionare i metodi in modo sbagliato, ignorando le variabili.
+
+Il primo problema non è tanto un problema, presumibilmente le spec si fanno dopo il contratto, o comunque ci si può mettere d'accordo. Ma la seconda elude completamente le specifiche che fanno uso solo dei valori delle variabili.
