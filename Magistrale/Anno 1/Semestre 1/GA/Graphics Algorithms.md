@@ -15,7 +15,7 @@ cssclasses:
 * [[Point location]]
 	* [[Slab]]
 	* [[Trapezoidal map]]
-* [[Voronoi diagram]]
+* [[Voronoi]]
 
 Da rifare:
 - Convex hull

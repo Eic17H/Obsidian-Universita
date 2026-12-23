@@ -1361,6 +1361,8 @@ C'è una pecca. Guardiamo **can-change-owner** e **recov-can-happen**. La prima 
 
 Per ora mi accontenterei. Anche perché la generalità della seconda è quello che rende interessante la specifica, e la prima è facile da specificare.
 
+---
+
 C'era un contratto in cui alcune versioni aggiungevano metodi, c'era un metodo che esistendo fregava SolCMC perché preghost e postghost sono molto limitanti. Essenzialmente volevo mettere ghost prima e dopo ogni metodo con certe caratteristiche, e posso solo dare la lista di tutti i metodi che hanno quelle caratteristiche in v1, il tool non può aggiornare la lista a seconda della versione. Da tenere a mente perché potrei riportare alla luce lo stesso problema qui.
 
 ---
@@ -1414,3 +1416,218 @@ C'è un problema di fondo. I clash dell'hash.
 Inoltre mi sono reso conto che perché questo funzioni dovrei hashare anche l'indirizzo del proprietario. Oppure posso semplificare un po' le proprietà.
 
 In più non sono sicuro che questa sia una regressione corretta del concetto, da vedere.
+
+---
+
+Proviamo a risolvere questo problema. I due problemi. Anzi no. Allora:
+
+- Avevo detto che lo split variabile-comportamento non si applica al proprietario. Invece si applica, ma semplicemente Certora può leggere l'indirizzo salvato, quindi non devo cambiare le proprietà ma posso specificare quelle proprietà in CVL. Nel regression test tengo la versione che esemplifica entrambi.
+- Il regression test è sbagliato.
+
+Adesso vediamo questa cosa del regression test. Io sto fondendo due cose: il muro dell'hash e lo split variabile-comportamento. Quindi devo fare due regression test diversi:
+
+- **Auth Address**, con sottoversioni:
+	- **Auth Address Var**
+	- **Auth Address Tx**
+- **Hash Key**
+
+Questo **Hash Key** è l'unico, ovviamente, che deve avere hash. Consiste nell'avere una mappa le cui chiavi sono hash. Farei una cosa del genere:
+
+```Solidity
+contract HashKey {
+	address a;
+	mapping(bytes32 => bool) isA;
+	
+	constructor(address a_) {
+		a = a_;
+		isA[keccak256(abi.encodePacked(a))] = true;
+	}
+}
+```
+
+Con specifica in SolCMC:
+
+```Solidity
+function invariant() {
+	assert(isA[keccak256(abi.encodePacked(a))]);
+}
+```
+
+E per Certora:
+
+```CVL
+rule p {
+	address a = currentContract.a;
+	bytes32 aHash = keccak256( // hash
+                        to_bytes20( // 20 byte array
+                            assert_uint160( // 20 byte uint
+                                assert_uint256( // 32 byte uint
+                                    to_bytes32( // 32 byte array
+                                        a
+                                    )
+                                )
+                            )
+                        )
+                    );
+    assert currentContract.isA[aHash];
+}
+```
+
+Quest'ultima darebbe falso.
+
+Adesso l'altro problema sono i clash. Io ho fatto che $a = owner \Leftrightarrow auth(a)$ (credo). Il senso è invece che:
+- Se $a$ è l'owner (nel caso del contratto intero in realtà un guardiano), allora $auth(a)$.
+- Se non $auth(a)$, allora $a$ non è l'owner.
+
+Quello è il contrapositivo, quindi mi basta fare $a=owner \Rightarrow auth(a)$.
+
+Io cosa sto regredendo? Lo split comportamento-variabile. Nel contratto è uno split tra "gli indirizzi che causano un certo comportamento della funzione" e "gli indirizzi tali che $f(x)=y$". Vediamo gli esempi quindi:
+- **can-change-guardian**: a parità di indirizzo, il comportamento può cambiare
+- **can-change-guardian-variable**: a parità di indirizzo, il valore di una mappa può cambiare
+
+Ok aspetta. Non ha senso farmi tutta la lista. Devo semplificare. L'hash. Il clash. Nel contratto cosa cambia? Niente. Io ho due tipi di proprietà:
+- $f(b) \to c \Rightarrow g(b) = h$
+- $l[b]=t \Rightarrow g(b) = h$: se $b$ preso come chiave allora è vero questo
+
+No ma sto sbagliando.
+- Normale: se $f(b)\to c$, allora $g(b)\to d$.
+- Variable: se $m[b]=c$, allora $g(b) \to d$.
+
+Nel caso più semplice possibile:
+- Normale: se faccio `set(b)`, allora 
+- 
+
+No aspetta. No. *requires guardian*. Quindi *se la cosa succede*, allora *b è un guardiano*. E quindi:
+- Normale: se non faccio `set(b)`, allora `auth(b)` dà falso.
+- Variable: se `m[b]` è falso, allora `auth(b)` dà falso.
+
+Anche qui, problema. Perché clash. Quindi non devo fare `set(b)`. Dovrei avere due `auth`. Il modo più sensato per farlo è guardare la stessa funzione in due momenti diversi. Quindi:
+- **auth-change**: `set(a)` changes the address accepted by `auth`, if it wasn't already `a`.
+- **auth-change-variable**: `set(a)` can change the value of `addr`, if it wasn't already `a`.
+
+Quindi facciamo:
+```Solidity
+contract AuthAddress {
+	address addr;
+	constructor() public {}
+	
+	function set(address a) {
+		addr = a;
+	}
+	
+	function auth(address a) returns(bool) {
+		return addr == a;
+	}
+}
+```
+
+SolCMC:
+```Solidity
+function auth_change(address a, address b) {
+	require(!auth(a));
+	require(auth(b));
+	set(a);
+	assert(auth(a));
+	assert(!auth(b));
+}
+
+
+function auth_change_variable(address a) {
+	require(addr != a);
+	address oldAddr = addr;
+	set(a);
+	assert(addr == a);
+	assert(addr != oldAddr);
+}
+```
+
+Non mi convince ancora. Forse aggiungere quella require è una cosa un po' scema. Forse. E il secondo assert della prima è di nuovo l'hash che non mi sembra utile. Forse tolgo quella cosa.
+```Solidity
+function auth_change(address a) {
+	require(!auth(a));
+	set(a);
+	assert(auth(a));
+}
+
+
+function auth_change_variable(address a) {
+	require(addr != a);
+	address oldAddr = addr;
+	set(a);
+	assert(addr == a);
+	assert(addr != oldAddr);
+}
+```
+
+Sono stupido, non c'è nessun clash qui. Non è quella dell'hash.
+
+Per comodità anziché indirizzi posso usare interi. E quindi adesso faccio le versioni sbagliate:
+
+```Solidity
+contract AuthAddress {
+	int key;
+	constructor() public {}
+	function set(int k) {
+		key = k;
+	}
+	function auth(int k) returns(bool) {
+		return key == k;
+	}
+}
+
+contract AuthAddressTx {
+	int key;
+	constructor() public {}
+	function set(int k) {
+		key = ~k;
+	}
+	function auth(int k) returns(bool) {
+		return key == ~k;
+	}
+}
+
+contract AuthAddressVar {
+	int key;
+	constructor() public {}
+	function set(int k) {
+		key = k;
+	}
+	function auth(int k) returns(bool) {
+		return key == ~k;
+	}
+}
+```
+
+Adesso la versione **Tx** riconosce la chiave giusta, ma non la salva correttamente nella variabile, invece **var** la salva giusta ma la riconosce sbagliata.
+
+Secondo me anziché avere tre versioni posso avere tre metodi, poi boh. Però avrei sei proprietà.
+
+Per quanto invece riguarda la cosa dell'hash key. Che credo di aver già completato, e magari semplifico pure..
+
+```Solidity
+contract HashKey {
+	bytes20 a;
+	mapping(bytes32 => bool) isA;
+	
+	constructor(bytes20 a_) {
+		a = a_;
+		isA[keccak256(a)] = true;
+	}
+}
+```
+
+```Solidity
+function invariant() {
+	assert(isA[keccak256(a)]);
+}
+```
+
+```CVL
+rule p {
+	bytes20 a = currentContract.a;
+	bytes32 aHash = keccak256(a);
+    assert currentContract.isA[aHash];
+}
+```
+
+E in teoria dovrebbe funzionare, Certora dovrebbe dare falso, e non ci dovrebbero essere errori di tipo.
