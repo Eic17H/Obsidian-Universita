@@ -1,3 +1,7 @@
+---
+cssclasses:
+  - ip
+---
 Vedi [[Petrografia]].
 
 Forse l'andesite ha tanto perimetro interno. Non capisco come distinguere diorite e granito, il libro dice che il granito è più chiaro ma mi sembra vari molto.
