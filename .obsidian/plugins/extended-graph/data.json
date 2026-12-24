@@ -20,7 +20,7 @@
       "layers": false
     },
     "localgraph": {
-      "auto-enabled": false,
+      "auto-enabled": true,
       "tags": false,
       "properties": false,
       "property-key": false,
@@ -848,7 +848,7 @@
   "collapseLegend": true,
   "resetAfterChanges": false,
   "collapsedSettings": {
-    "automation": true,
+    "automation": false,
     "tags": true,
     "properties": true,
     "links": true,
@@ -857,7 +857,7 @@
     "images": true,
     "icons": true,
     "focus": true,
-    "shapes": false,
+    "shapes": true,
     "layers": true,
     "elements-stats": false,
     "names": true,
