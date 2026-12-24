@@ -722,7 +722,14 @@
     "octagon": {
       "combinationLogic": "AND",
       "index": 6,
-      "rules": []
+      "rules": [
+        {
+          "source": "folder",
+          "property": "",
+          "value": "Comune",
+          "logic": "contains"
+        }
+      ]
     },
     "decagon": {
       "combinationLogic": "AND",
@@ -841,10 +848,10 @@
   "collapseLegend": true,
   "resetAfterChanges": false,
   "collapsedSettings": {
-    "automation": false,
+    "automation": true,
     "tags": true,
     "properties": true,
-    "links": false,
+    "links": true,
     "arrows": true,
     "folders": true,
     "images": true,
