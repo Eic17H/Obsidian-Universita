@@ -390,6 +390,7 @@ mark[data-highlight="purple"] { --accent: var(--text-purple) !important; }
 .cm-s-obsidian span.cm-highlight-purple { --accent: var(--text-purple) !important; }
 
 /* Live Preview: colour math that shares a line with a specific highlight */
+/* Color may "bleed over" into unmarked math blocks on the same line, only in writing mode */
 .cm-line:has(.cm-highlight-red)    mjx-container { color: var(--text-red) !important; }
 .cm-line:has(.cm-highlight-orange) mjx-container { color: var(--text-orange) !important; }
 .cm-line:has(.cm-highlight-yellow) mjx-container { color: var(--text-yellow) !important; }
