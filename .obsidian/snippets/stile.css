@@ -114,43 +114,54 @@
 ::spelling-error {
   text-decoration: wavy var(--accent) underline;
 }
+
+/* Base highlight styling (both modes) */
+.markdown-preview-view mark,
+.markdown-rendered mark,
+.cm-s-obsidian span.cm-highlight {
+  background-color: transparent !important;
+  color: var(--accent) !important;
+}
+
+/* Reading view: coloured highlights via data-highlight */
+mark[data-highlight="red"]    { --accent: var(--text-red)    !important; }
+mark[data-highlight="orange"] { --accent: var(--text-orange) !important; }
+mark[data-highlight="yellow"] { --accent: var(--text-yellow) !important; }
+mark[data-highlight="green"]  { --accent: var(--text-green)  !important; }
+mark[data-highlight="blue"]   { --accent: var(--text-blue)   !important; }
+mark[data-highlight="purple"] { --accent: var(--text-purple) !important; }
+
+/* Live Preview: coloured highlights via cm-highlight-* classes */
+.cm-s-obsidian span.cm-highlight-red    { --accent: var(--text-red)    !important; }
+.cm-s-obsidian span.cm-highlight-orange { --accent: var(--text-orange) !important; }
+.cm-s-obsidian span.cm-highlight-yellow { --accent: var(--text-yellow) !important; }
+.cm-s-obsidian span.cm-highlight-green  { --accent: var(--text-green)  !important; }
+.cm-s-obsidian span.cm-highlight-blue   { --accent: var(--text-blue)   !important; }
+.cm-s-obsidian span.cm-highlight-purple { --accent: var(--text-purple) !important; }
+
+/* Live Preview: colour math that shares a line with a specific highlight */
+.cm-line:has(.cm-highlight-red)    mjx-container { color: var(--text-red) !important; }
+.cm-line:has(.cm-highlight-orange) mjx-container { color: var(--text-orange) !important; }
+.cm-line:has(.cm-highlight-yellow) mjx-container { color: var(--text-yellow) !important; }
+.cm-line:has(.cm-highlight-green)  mjx-container { color: var(--text-green) !important; }
+.cm-line:has(.cm-highlight-blue)   mjx-container { color: var(--text-blue) !important; }
+.cm-line:has(.cm-highlight-purple) mjx-container { color: var(--text-purple) !important; }
+
 .math {
   color: var(--accent);
 }
-  .cm-s-obsidian span.cm-formatting-highlight, .cm-s-obsidian span.cm-highlight {
-    background-color: transparent !important;
-    color: var(--accent) !important;
+mark .math {
+  color: inherit;
 }
-.markdown-preview-view mark {
-    background-color: transparent !important;
-    color: var(--accent) !important;
-}
-.markdown-rendered mark {
-    background-color: transparent !important;
-    color: var(--accent) !important;
-}
-mark[data-highlight=red] {
-    --accent: var(--text-red) ! important;
-}
-mark[data-highlight=orange] {
-    --accent: var(--text-orange) ! important;
-}
-mark[data-highlight=yellow] {
-    --accent: var(--text-yellow) ! important;
-}
-mark[data-highlight=green] {
-    --accent: var(--text-green) ! important;
-}
-mark[data-highlight=blue] {
-    --accent: var(--text-blue) ! important;
-}
-mark[data-highlight=purple] {
-    --accent: var(--text-purple) ! important;
-}
-mark {
-    background-color: transparent !important;
-    color: var(--accent) !important;
-}
+
+/* Reading view: coloured highlights via data-highlight */
+mark[data-highlight="red"]    { color: var(--text-red)    !important; }
+mark[data-highlight="orange"] { color: var(--text-orange) !important; }
+mark[data-highlight="yellow"] { color: var(--text-yellow) !important; }
+mark[data-highlight="green"]  { color: var(--text-green)  !important; }
+mark[data-highlight="blue"]   { color: var(--text-blue)   !important; }
+mark[data-highlight="purple"] { color: var(--text-purple) !important; }
+
 ul .list-bullet::after { 
 background-color: var(--accent);
 }
