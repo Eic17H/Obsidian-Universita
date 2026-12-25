@@ -134,5 +134,17 @@ imhist(S);
 
 ![[Pasted image 20261009120106.png]]
 
+Una variante più leggibile visualizza ogni trasformazione in una figura separata con immagine e istogramma affiancati.
 
-Invece andava fatta per ognuna una figura con due righe e due colonne, a sinistra l'originale e a destra quella in esame. #todo 
+```MatLab
+names = {'Negativo','Luminosita','Gamma 0.5','Gamma 2','Contrasto'};
+results = {N, L, G1, G2, S};
+
+for k = 1:numel(results)
+    figure;
+    subplot(2,2,1), imshow(I), title('Originale');
+    subplot(2,2,2), imhist(I), title('Istogramma originale');
+    subplot(2,2,3), imshow(results{k}), title(names{k});
+    subplot(2,2,4), imhist(results{k}), title('Istogramma elaborato');
+end
+```

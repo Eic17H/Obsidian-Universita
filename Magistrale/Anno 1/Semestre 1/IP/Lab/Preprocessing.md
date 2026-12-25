@@ -67,9 +67,27 @@ imhist(P);
 
 ![[Pasted image 20261002123815.png]]
 
-Non ho capito come devo far vedere il resto ma devo usare `table()`, #todo.
+Livello medio e contrasto si possono calcolare come segue:
 
-Gli altri due sono da fare a casa, #todo.
+```MatLab
+images = {C, M, P};
+names = ["Cameraman"; "Moon"; "Pout"];
+means = zeros(3,1);
+contrasts = zeros(3,1);
+
+for k = 1:numel(images)
+    means(k) = mean(double(images{k}(:)));
+    contrasts(k) = std(double(images{k}(:)));
+end
+
+T = table(names, means, contrasts, ...
+    'VariableNames', {'Image','MeanLevel','Contrast'});
+disp(T);
+
+figure;
+subplot(1,2,1), bar(categorical(names), means), title('Livello medio');
+subplot(1,2,2), bar(categorical(names), contrasts), title('Contrasto');
+```
 
 Se vediamo l'istogramma di un'immagine che figooo, in cui gli oggetti sono scuri e lo sfondo è chiaro, vediamo che l'istogramma ha due colline, cioè è bimodale. Scegliamo quindi un punto di soglia, sotto il quale tutto è oggetto e sopra il quale tutto è sfondo.
 
