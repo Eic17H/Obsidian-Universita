@@ -2,6 +2,8 @@
 cssclasses:
   - ga
 ---
+#todo **credo di aver messo in ordine questo documento sull'altro computer e non averlo committato, da controllare più avanti quando riavrò quel computer**.
+
 > Delaunay was Russian, Делоне́, and it's pronounced as if it was French, Deloné.
 
 A new, completely different method for triangulation, with less constraint.
