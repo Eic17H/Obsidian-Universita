@@ -67,9 +67,23 @@ imhist(P);
 
 ![[Pasted image 20261002123815.png]]
 
-Non ho capito come devo far vedere il resto ma devo usare `table()`, #todo.
+I caratteristici possono essere calcolati per tutte le immagini con una tabella:
 
-Gli altri due sono da fare a casa, #todo.
+```MatLab
+images = {imread('cameraman.tif'), imread('moon.tif'), imread('pout.tif')};
+names = {'Cameraman'; 'Moon'; 'Pout'};
+
+meanLevel = zeros(3,1);
+contrast = zeros(3,1);
+for k = 1:numel(images)
+    meanLevel(k) = mean(double(images{k}(:)));
+    contrast(k) = std(double(images{k}(:)));
+end
+
+R = table(names, meanLevel, contrast, ...
+    'VariableNames', {'Image', 'MeanLevel', 'Contrast'});
+disp(R);
+```
 
 Se vediamo l'istogramma di un'immagine che figooo, in cui gli oggetti sono scuri e lo sfondo è chiaro, vediamo che l'istogramma ha due colline, cioè è bimodale. Scegliamo quindi un punto di soglia, sotto il quale tutto è oggetto e sopra il quale tutto è sfondo.
 
