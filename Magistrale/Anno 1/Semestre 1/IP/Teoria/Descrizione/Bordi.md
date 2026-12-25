@@ -2,6 +2,8 @@
 cssclasses:
   - ip
 ---
+[[Magistrale/Anno 1/Semestre 1/IP/Lab/Descrizione/Bordi|Lab]]
+
 Vediamo sei metodi diversi.
 
 ## Chain code

@@ -25,8 +25,8 @@ Metterò in ordine entro il parziale del 5 novembre. (non è stato vero)
 	* [[Edge detection]]
 	* [[Istogramma]]
 	* [[Magistrale/Anno 1/Semestre 1/IP/Teoria/Segmentazione/Regioni|Regioni]]
-* [[Descrizione]]
-	* [[Bordi]]
+* [[Magistrale/Anno 1/Semestre 1/IP/Teoria/Descrizione]]
+	* [[Magistrale/Anno 1/Semestre 1/IP/Teoria/Descrizione/Bordi]]
 	* [[Magistrale/Anno 1/Semestre 1/IP/Teoria/Descrizione/Regioni|Regioni]]
 	* [[Riconoscimento]]
 ### Lab
@@ -41,6 +41,9 @@ Metterò in ordine entro il parziale del 5 novembre. (non è stato vero)
 * [[Magistrale/Anno 1/Semestre 1/IP/Lab/Rumore|Rumore]]
 * [[Magistrale/Anno 1/Semestre 1/IP/Lab/Trasformata di Fourier|Trasformata di Fourier]]
 * [[Magistrale/Anno 1/Semestre 1/IP/Lab/Segmentazione|Segmentazione]]
+* [[Magistrale/Anno 1/Semestre 1/IP/Lab/Descrizione]]
+	* [[Magistrale/Anno 1/Semestre 1/IP/Lab/Descrizione/Bordi]]
+	* [[Magistrale/Anno 1/Semestre 1/IP/Lab/Descrizione/Regioni]]
 
 ## Informazioni
 

@@ -34,8 +34,8 @@
 <span class="ip">[[Edge detection]]</span>
 <span class="ip">[[Istogramma]]</span>
 <span class="ip">[[Magistrale/Anno 1/Semestre 1/IP/Teoria/Segmentazione/Regioni]]</span>
-<span class="ip">[[Descrizione]]</span>
-<span class="ip">[[Bordi]]</span>
+<span class="ip">[[Magistrale/Anno 1/Semestre 1/IP/Teoria/Descrizione]]</span>
+<span class="ip">[[Magistrale/Anno 1/Semestre 1/IP/Teoria/Descrizione/Bordi]]</span>
 <span class="ip">[[Magistrale/Anno 1/Semestre 1/IP/Teoria/Descrizione/Regioni|Regioni]]</span>
 <span class="ip">[[Riconoscimento]]</span>
 

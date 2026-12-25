@@ -3,7 +3,7 @@ cssclasses:
   - ip
 ---
 Tre parti principali:
-- [[Bordi|Descrittori basati sui bordi]]
+- [[Magistrale/Anno 1/Semestre 1/IP/Teoria/Descrizione/Bordi|Descrittori basati sui bordi]]
 - [[Magistrale/Anno 1/Semestre 1/IP/Teoria/Descrizione/Regioni|Descrittori basati sulle regioni]]
 - [[Riconoscimento|Riconoscimento degli oggetti]]
 
