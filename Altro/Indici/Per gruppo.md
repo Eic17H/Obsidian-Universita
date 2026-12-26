@@ -19,4 +19,8 @@
 * <span class="csmn">[[Triennale/Anno 2/Semestre 2/CSMN/Lab/Lab|Calcolo Scientifico e Metodi Numerici]]</span>
 * <span class="isw">[[Python|Ingegneria del Software]]</span>
 
+## Grafica
+- <span class="ga">[[Graphics Algorithms]]</span>
+- <span class="ip">[[Image Processing]]</span>
+
 #indice
