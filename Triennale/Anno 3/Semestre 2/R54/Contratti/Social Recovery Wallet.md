@@ -1631,3 +1631,60 @@ rule p {
 ```
 
 E in teoria dovrebbe funzionare, Certora dovrebbe dare falso, e non ci dovrebbero essere errori di tipo.
+
+---
+
+Piuttosto, mi rimetterei a fare le spec.
+
+Secondo me **can-change-guardian** non si può fare con Certora perché è molto vaga. Ma non si può fare neanche con SolCMC.
+
+No forse si può fare.
+
+Come definisco il comportamento di un guardiano? Un indirizzo che non fa revertare i metodi per guardiani. Cosa significa "fa revertare"? Significa che, a parità di tutto il resto (argomenti e ambienti), il mittente è l'unico fattore che determina la revert.
+
+Quindi per trovare un indirizzo che è un guardiano e un indirizzo che non è un guardiano, posso fare la stessa identica chiamata ma con due ambienti in cui cambia solo il mittente.
+
+I campi di `env` sono `msg.sender`, `msg.value`, `block.number`, `block.timestamp`, `block.basefee`, `block.coinbase`, `block.difficulty`, `block.gaslimit` e `tx.origin`.
+
+```CVL
+env e_probe1;
+env e_probe2;
+require e_probe1.msg.sender        != e_probe2.msg.sender        &&
+        e_probe1.msg.value         == e_probe2.msg.value         &&
+        e_probe1.block.number      == e_probe2.block.number      &&
+        e_probe1.block.timestamp   == e_probe2.block.timestamp   &&
+        e_probe1.block.basefee     == e_probe2.block.basefee     &&
+        e_probe1.block.coinbase    == e_probe2.block.coinbase    &&
+        e_probe1.block.difficulty  == e_probe2.block.difficulty  &&
+        e_probe1.block.gaslimit    == e_probe2.block.gaslimit    ;
+method f_probe;
+require f_probe.selector == sig:initiateRecovery(address).selector ||
+        f_probe.selector == sig:supportRecovery(address).selector  ||
+        f_probe.selector == sig:executeRecovery().selector         ||
+        f_probe.selector == sig:executeRecovery(address).selector;
+calldataarg args_probe;
+f_probe@withrevert(e_probe1, args_probe);
+require !lastReverted;
+f_probe@withrevert(e_probe2, args_probe);
+require lastReverted;
+address guardian = e_probe1.msg.sender;
+address nonGuardian = e_probe2.msg.sender;
+```
+
+Poi chiamo un metodo casuale, e poi rifaccio questa cosa con due nuovi ambienti. Con un valore booleano decido se testare il comportamento "diventa guardiano" o "smette di essere guardiano", che determina quale coppia di mittenti ha la require e quale l'assert.
+
+Ci ha messo un paio di minuti solo per il typechecker. Ci ha messo un sacco a girare e in qualche modo dà N. Ah certo perché deve essere satisfy e non assert. Ah figo prima era `N` adesso è `N!`
+
+Aspetta. Mi sa che è sbagliato il mio parser. Provo a sostituire satisfy con assert+negate.
+
+Ora dà `P!`. Quindi c'è eccome un bug col mio parser. Ma ci penserò dopo. Ora giro su tutte le versioni.
+
+Possibile errore nella ground truth di **v19**, visto che definisco il comportamento sulla base delle revert che lì sono assenti.
+
+La 18 dà positivo. Non so perché. Letteralmente l'unica cosa che fa è rendere impossibile cambiare i guardiani. Vedo che la sequenza di metodi che fallisce l'assert (cioè soddisfa la satisfy) è support-initiate-initiate. Devo quindi stare attento alle interazioni tra metodi, cosa che credevo di aver già fatto coi due mittenti per probe.
+
+Mi piace che gli altri negativi siano corretti, ma questo proprio no.
+
+Comunque l'idea per fixare il parser sarebbe di avere un array di bool, dove ogni indice corrisponde a una `rule`.
+
+Anche la 6 è sbagliata con cancel-initiate-initiate. Quindi basta impedire initiateG-initiateG. In realtà non basta, vedo altri controesempi, per esempio in v4, con cancelG-supportR-executeR.

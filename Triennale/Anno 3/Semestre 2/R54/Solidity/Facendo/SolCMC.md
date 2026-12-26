@@ -15,11 +15,13 @@ Nel nostro caso, usiamo dei file separati dal contratto in cui scriviamo solo il
 
 Ci sono due tipi principali di iniezioni: dentro un metodo e fuori dai metodi. A loro volta si dividono in due ciascuna: all'inizio o alla fine del corpo del metodo, e all'inizio o alla fine del corpo del contratto. Tutti e quattro i tipi di iniezione possono coesistere in un file.
 
-Il primo tipo si fa con `/// @custom:preghost function METODO` e `/// @custom:postghost function METODO`, dove `METODO` è il nome del metodo. Il codice viene inserito dentro il corpo del metodo, da tenere a mente per lo scope.
+Il primo tipo si fa con `/// @custom:preghost function METODO` e `/// @custom:postghost function METODO`, dove `METODO` è il nome del metodo. Il codice viene inserito dentro il corpo del metodo, da tenere a mente per lo scope. Per farlo al costruttore, puoi mettere `constructor` al posto di `function METODO`. A dire il vero funziona con qualunque stringa, se trova quella stringa nella riga allora inserisce il codice prima o dopo la riga.
 
 Il secondo tipo si fa con `/// @custom:ghost` e `/// @custom:invariant`. Tendenzialmente nella prima sezione mettiamo variabili globali e funzioni utili, mentre nella seconda mettiamo il metodo invariante, che vedremo dopo.
 
 Se non viene specificata una sezione, il default è l'invariante.
+
+Forse. Forse. Al posto di `function METODO` puoi mettere `constructor` per 
 
 ### Strategie
 
@@ -68,3 +70,4 @@ Vedo se funziona una cosa interessante. Se una funzione ha un metodo in più, o 
 `ran` sarà vero se e solo se `clawback()` esiste e non ha revertito.
 
 Il problema con questo approccio è che SolCMC non sa modellare queste chiamate, e le tratta come black box che potrebbero fare qualunque cosa, incluso qualcosa che non rispetta la proprietà.
+
