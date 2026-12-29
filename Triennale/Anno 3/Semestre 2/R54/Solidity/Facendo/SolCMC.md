@@ -71,3 +71,6 @@ Vedo se funziona una cosa interessante. Se una funzione ha un metodo in più, o 
 
 Il problema con questo approccio è che SolCMC non sa modellare queste chiamate, e le tratta come black box che potrebbero fare qualunque cosa, incluso qualcosa che non rispetta la proprietà.
 
+### Errore di iniezione
+
+Avevo scritto `/// @custom:postghost executeRecovery` anziché `/// @custom:postghost function executeRecovery` e ha messo il codice all'inizio del corpo del contratto. Però quando metto un metodo che non esiste, semplicemente si rifiuta di eseguire niente.

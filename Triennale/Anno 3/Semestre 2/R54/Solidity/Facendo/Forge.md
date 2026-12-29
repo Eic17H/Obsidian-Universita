@@ -358,3 +358,21 @@ bytes32 var = vm.load(address(contratto), bytes32(uint256(SLOT)));
 ```
 
 I campi immutabili privati non si possono leggere direttamente. Sono nel bytecode, ma il bytecode varia a seconda del compilatore.
+
+---
+
+C'è un modo migliore per usaren `vm.load`. In particolare, un modo migliore per sapere il valore di `SLOT`. Se la variabile che vuoi leggere è `var`, devi fare:
+
+```Solidity
+keccak256(abi.encode(vm.getStorageSlot(address(contratto), "var")))
+```
+
+Se invece vuoi leggere una mappa, allora:
+
+```Solidity
+keccak256(abi.encode(CHIAVE, vm.getStorageSlot(address(contratto), "mappa")))
+```
+
+Questo funziona solo se lo giri con la flag `--extra-output storageLayout`, cosa che in questo progetto non si fa.
+
+Però in realtà mi sa che non ho capito niente e questo è tutto falso.

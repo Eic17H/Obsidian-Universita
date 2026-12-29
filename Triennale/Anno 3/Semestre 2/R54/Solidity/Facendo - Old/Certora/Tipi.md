@@ -2,7 +2,7 @@
 cssclasses:
   - r54
 ---
-I tipi di Certora non corrispondono 1:1 coi [[Valori|tipi di Solidity]], ma i valori di Solidity possono più o meno essere castati nelle variabili di Certora.
+I tipi di Certora non corrispondono 1:1 coi [[Triennale/Anno 3/Semestre 2/R54/Solidity/Imparando/Valori|tipi di Solidity]], ma i valori di Solidity possono più o meno essere castati nelle variabili di Certora.
 
 ## Tipi normali
 

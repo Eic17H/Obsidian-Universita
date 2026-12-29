@@ -1688,3 +1688,157 @@ Mi piace che gli altri negativi siano corretti, ma questo proprio no.
 Comunque l'idea per fixare il parser sarebbe di avere un array di bool, dove ogni indice corrisponde a una `rule`.
 
 Anche la 6 è sbagliata con cancel-initiate-initiate. Quindi basta impedire initiateG-initiateG. In realtà non basta, vedo altri controesempi, per esempio in v4, con cancelG-supportR-executeR.
+
+---
+
+Secondo me una soluzione è. Per esempio, se voglio controllare che 3 sia un guardiano, una volta che so che 1 è un guardiano e 2 non lo è. Devo controllare che un metodo reverti per 2 e non per 1. Per evitare che il metodo scelto sia uno che anche per un guardiano reverta in quella situazione.
+
+È importante rendere leggibile il codice. Tutte quelle require per confrontare gli ambienti e i metodi dovrei metterle in funzioni a parte.
+
+Oggi però mi conviene fare Forge e le specifiche. Voglio riscrivere la descrizione del contratto per la tesi. E magari provo ad applicare questa logica a una proprietà più semplice, come una per il proprietario.
+
+Inoltre, secondo me ho trattato la definizione di guardiano in modo sbagliato. L'unica, la sola e unica cosa che determina che un indirizzo è un guardiano, è "esiste una possibile chiamata da questo indirizzo a un metodo per la recovery che non reverta".
+
+Intanto proteggo da initiate-initiate e vedo se cambia qualcosa.
+
+Questa è la descrizione corrente:
+
+> This wallet can be used by the owner to make transactions by calling the `executeExternalTx()` function, by providing the desired recipient contract/externally owned account (EOA), an ether value, and arbitrary data.
+>   
+> In case of lost private key, a recovery process can be initiated by a guardian. The guardian first calls `initiateRecovery()` with the address of the new owner, followed by a threshold number of guardians calling `supportRecovery()` with the new owner's address. Finally, any guardian can call `executeRecovery()` to change the wallet's owner.
+>   
+> Additionally, owners have the ability to manage guardians by removing compromised or malicious guardians. The owner initiates the removal process by calling `initiateGuardianRemoval()` with the hash of the guardian's address, which queues the guardian for removal after a 3-day delay. The owner then calls `executeGuardianRemoval()` after the delay, providing the hash of a new guardian's address to finalize the removal and add the new guardian. Alternatively, the owner can call `cancelGuardianRemoval()` to restore the guardian state.
+
+Io voglio rendere chiaro:
+- La funzione principale
+- La macchina di stati della recovery
+- La macchina di stati della gestione dei guardiani
+- Il ruolo di proprietario
+- Il ruolo di guardiano
+
+Proviamoci.
+
+> This wallet can be used by the owner to make transactions by calling the `executeExternalTx()` function, by providing the desired recipient contract/externally owned account (EOA), an ether value, and arbitrary data.
+> 
+> Two types of addresses interact with this contract: the owner and the guardians. The owner is the address that's allowed to execute external transactions and to manage the list of guardians without the methods reverting; the owner's address is stored in the variable `owner`; at construction. The guardians are the addresses that are allowed to elect a new owner without the related methods reverting; the contract keeps track of the list of guardians with the map `guardianHashList`, which maps the hash of an address to a bool representing its guardian status.
+> 
+> The owner of the contract can be changed through the recovery process. First, a guardian calls `initiateRecovery()` with the address of the proposed new owner, which puts the contract in the recovery state and begins a new recovery round. Then, an amount of guardians at least equal to the threshold calls `supportRecovery()` with the same address. Once enough guardians have supported the recovery, any guardian can call `executeRecovery()` to change the owner to the proposed owner. The supporting guardian threshold is specified by a parameter of the constructor, is stored in the variable `guardianThreshold` and is immutable. Any guardian can call `cancelRecovery()` to end the current recovery round. The proposed owner and each guardian's support don't carry over from one recovery round to the next.
+> 
+> Additionally, owners have the ability to manage guardians by removing compromised or malicious guardians. The owner initiates the removal process by calling `initiateGuardianRemoval()` with the hash of the guardian's address, which queues the guardian for removal after a 3-day delay. The owner then calls `executeGuardianRemoval()` after the delay, providing the hash of the old guardian and the hash of a new guardian's address to finalize the removal and add the new guardian. Alternatively, the owner can call `cancelGuardianRemoval()` with the hash of the old guardian's address to restore the guardian state.
+> 
+> At construction, a list of unique guardian address hashes and a supporting guardian threshold are specified, and the caller of the constructor becomes the owner.
+
+Secondo me va bene. È molto lungo ma almeno è preciso.
+
+Per aggiustare quella spec per la versione 4, forse mi serve la satisfy di esiste una chiamata che non reverta. Per la versione 6 invece il contrario, mi serve una chiamata che reverta. Il motivo è semplice:
+- Se non esistono quelle chiamate, la regola viene soddisfatta vacuamente.
+- Se non sono entrambe possibili, allora non è possibile che un indirizzo cambi stato di guardiano.
+
+Però visto che siamo momentaneamente in negate, avranno assert. Però De Morgan, forse così non funziona. Forse questo trick non funziona con la negate.
+
+Questa è una cosa molto stupida, è un'hack orrenda, ma forse basta decidere il metodo da chiamare non con una variabile `method` ma con un intero e un condizionale. L'altra cosa è di fare metà e metà nel parser, cioè mettere il mio nuovo comportamento corretto solo nelle spec con una certa struttura, e altrimenti quello vecchio, così tecnicamente non sto rompendo nulla, solo aggiustando parzialmente.
+
+Per riabituarmi a Certora (e anche a SolCMC) mi metterei a fare specifiche facili:
+- **recov-can-cancel-revert**
+- **removal-can-cancel-revert**
+
+Sono solo due. In SolCMC sono facili da fare. E infatti le ho già fatte.
+
+Mi conviene fare un po' di Forge altrimenti oggi non faccio nulla.
+
+Noto un problema. Mi sa che è sbagliato fare proprietà di tipo $\exists$, perché devo fare controesempi Forge per le proprietà false, e il falso di $\exists$ diventa $\forall$, ma Forge serve per fare $\exists$. Quindi devo ancora una volta rifare le proprietà, questa volta tutte di tipo $\forall$, sperando che le cose interessanti rimangano. Vediamo quindi quali sono le proprietà che non vanno bene.
+
+- **can-change-\***: tecnicamente questa non va bene ma è facile da specificare
+- **\*-can-happen**: dovrei passare alla vecchia "succeeds" e obbligare una singola sequenza di azioni, ma magari mantenere un "and it must be possible to do so"
+
+Conviene anche chiedere a Bartoletti: è giusto avere una proprietà che è possibile modellare con Certora e SolCMC, ma per cui non è possibile trovare un controesempio con Forge (perché la proprietà è di tipo $\exists$)? Assumo di no. Assumo sia per questo che esistono le proprietà che sono false in v1.
+
+In ogni caso, buona notizia le proprietà problematiche sono poche. Cattiva, sono quelle interessanti.
+
+---
+
+Avevo sbagliato io la ground truth della v4. Sembra. **recov-can-cancel-revert**, nell'antecedente ha una chiamata non revertante a `cancelRecovery`, ma questa chiamata non esiste perché lo stato di recupero non inizia mai.
+
+Mi sono complicato la vita facendo **recov-requires-guardian-variable**.
+
+Devo aggiustare la ground truth della v19.
+
+> recovery methods do nothing
+
+L'avevo fatta invece per quelli removal.
+
+Ok devo seriamente ridefinire le proprietà, non posso farci nulla in queste condizioni. Purtroppo qualcosa come **can-change-guardian** dovrà essere negata. Ma probabilmente anche le altre, perché io voglio proprio usare la cosa di assert+satisfy. Ora c'è da considerare una cosa. Il mio bug con satisfy. Il mio test è $\lnot(\forall \lnot \land \forall \lnot \land \forall)$, quando io volevo $\exists \land \exists \land \exists \lnot$. Mi sto solo confondendo le idee così.
+
+Allora. La nuova regola sarebbe "non puoi cambiare il guardiano". Questo significa che "non esistono mai guardiani" $\lor$ "non esistono mai non-guardiani" $\lor$ "non puoi cambiare il guardiano". Non saprei come usare questa cosa a prescindere.
+
+Qual era il mio problema davvero? Essenzialmente il problema è che io faccio così:
+- Due indirizzi
+- Filtra perché uno sia un guardiano e uno no
+- Un altro indirizzo + uno di quelli di prima
+- Filtra perché uno sia un guardiano e uno no
+
+Il problema è sorto perché il filtro diventa vacuo quando non esiste "uno è un guardiano e uno no", vale a dire, De Morgan, passa vacuamente quando non esistono guardiani o non esistono non guardiani.
+
+Se io negassi la definizione della proprietà, otterrei qualcosa?
+
+Prima di pensarci, mi appunto che sto commettendo un errore che ho già visto. "Is accepted by the guardian hash list". Prima o dopo la chiamata? Da specificare.
+
+Vediamo che succede se nego la definizione della proprietà. No fermi. Fermi. Fermi.
+
+Quando io. Quando io nego. Vuole dire che se una require non accetta nessun modello, la proprietà non passa. Allora perché passa? Non capisco. Le versioni che non vanno bene sono 4, 6, 7, 18 e 19. Tra l'altro 19 con FN.
+- v4 ha le revert giuste (quindi non c'è vacuità), ma i removal non fanno niente
+- v6 non ha non-guardiani, da capire perché passi le require
+- v7 errore ground truth
+- v18 non puoi modificare guardiani
+- v19 possibile errore ground truth (se non revertano, non esistono non-guardiani)
+
+Quindi. Quindi che succede. Secondo me devo assolutamente mettere in ordine il codice. Perché non si capisce niente. E poi forse posso aggiungere delle implicazioni negli assert per sicurezza. Vediamo quindi come funzionano le funzioni di Certora.
+
+OK. Forse mancavano delle require agli env delle chiamate dopo la removal. Stavo anche facendo casini con gli storage.
+
+---
+
+Ha funzionato perfettamente.
+
+Adesso, per farlo con l'owner.
+
+Appuntino: forse nell'originale c'era il fatto che durante la recovery l'owner non può fare niente. Non so se aggiungerlo adesso.
+
+Tornando a noi, ho preso la logica di prima e cambiato un paio di chiamate per farla applicare al proprietario. Timed out. Ah certo, non ho cambiato il nome della regola. Però è soddisfacibile, quindi ok.
+
+In effetti dovrei fare delle proprietà del tipo "se cambia il proprietario allora la transazione era ad `executeRecovery()`". Però mi sa che è equivalente a una combinazione di altre proprietà già esistenti.
+
+Tornandornando a noi. v18 falso negativo, perché la v18 ha le transazioni esterne che funzionano normalmente, ma la gestione dei guardiani che non reverta. Devo definire meglio il proprietario.
+
+Comunque con questa negate forse vediamo che avere una seconda regola che ha satisfy non è davvero necessario. Questo però vale **solo con la negate**.
+
+Da chiedere a Bartoletti: posso fare quella cosa hacky di SolCMC con `/// @custom:preghost external`?
+
+**recov-requires-guardian-variable** dovrebbe essere semplice da fare in SolCMC.
+
+Da rifare la descrizione per chiarire la definizione dei ruoli basata sulle revert.
+
+**removal-can-cancel** *dovrebbe* essere una semplice variazione di **can-change-guardian** e invece no. Mi arrendo. Appuntino: aggiungere o modificare chiamate nell'ultima fase.
+
+Comunque mi sa che mi conviene invertire quelle proprietà problematiche.
+
+Semplici da invertire:
+* **can==t==-change-guardian**: It's ==im==possible for addresses to start and stop behaving as guardians.
+- **can==t==-change-guardian-variable**: `guardianHashList` can==not== change.
+- **can==t==-change-owner**: It's ==im==possible for addresses to start and stop behaving as owners.
+- **can==t==-change-owner-variable**: `owner` can==not== change.
+- **removal-can==t==-happen**: The owner ==cannot== change the list of addresses that behave as guardians by calling `executeGuardianRemoval`.
+- **removal-can==t==-happen-variable**: The owner ==cannot== change `guardianHashList` by calling `executeGuardianRemoval`.
+
+Da rivedere fondamentalmente:
+- **recov-can-happen**: If enough addresses that behave as guardians (as specified by the threshold) agree on the same new owner, they have a way to make that address behave as the owner by calling `executeRecovery`.
+- **recov-can-happen-variable**: If enough guardians saved in `guardianHashList` (as specified by the threshold) agree on the same new owner, they have a way to change `owner` to their address by calling `executeRecovery`.
+
+Queste ultime sono troppo troppo vaghe.
+
+**Questo permette a cant-change-guardian di essere definita in SolCMC!!!!! Forse.** Forse allo stesso modo rovina altre proprietà.
+
+Domani:
+- Girare Certora
+- Forge
+- Quelle proprietà da migliroare

@@ -6,7 +6,7 @@ L'eredità vedo che si fa con `contract A ... contract B is A`. Cosa si eredita?
 
 ## Visibilità
 
-Puoi dichiarare una [[Valori|variabile]] con quattro visibilità diverse:
+Puoi dichiarare una [[Triennale/Anno 3/Semestre 2/R54/Solidity/Imparando/Valori|variabile]] con quattro visibilità diverse:
 * Nessuna;
 * `private`: accessibile solo all'interno dello smart contract;
 * `internal`: come quelle private, ma si possono ereditare;
