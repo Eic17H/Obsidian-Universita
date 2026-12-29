@@ -4,6 +4,6 @@
   "images": true,
   "sound": false,
   "graphicsHinted": true,
-  "batteryPause": true,
+  "batteryPause": false,
   "device": "auto"
 }
