@@ -1,6 +1,8 @@
-# Obsidian Università
+# Appunti Obsidian
 
-Appunti universitari, disponibili anche in formato web su [https://eic17h.github.io/appunti-universita/](https://eic17h.github.io/appunti-universita/).
+Appunti, disponibili anche in formato web su [https://eic17h.github.io/appunti-universita/](https://eic17h.github.io/appunti-universita/).
+
+Sono *perlopiù* appunti universitari, con note su argomenti correlati. Potrei anche recuperare gli appunti scolastici.
 
 ## Risorse correlate
 
