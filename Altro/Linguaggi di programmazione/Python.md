@@ -10,6 +10,6 @@ icon: python.png
 [[Triennale/Anno 3/Semestre 2/ISW/Lab/Strutture dati|Strutture dati]]
 [[Classi]]
 [[Triennale/Anno 3/Semestre 2/ISW/Lab/Funzioni|Funzioni]]
-[[Oggetti]]
+[[Triennale/Anno 3/Semestre 2/ISW/Lab/Oggetti]]
 [[Triennale/Anno 3/Semestre 2/ISW/Lab/Python|Python]]
 [[Parser]]

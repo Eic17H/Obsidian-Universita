@@ -160,7 +160,7 @@
 - <span class="isw">[[Triennale/Anno 3/Semestre 2/ISW/Lab/Strutture dati|Strutture dati]]</span>
 - <span class="isw">[[Classi]]</span>
 - <span class="isw">[[Triennale/Anno 3/Semestre 2/ISW/Lab/Funzioni|Funzioni]]</span>
-- <span class="isw">[[Oggetti]]</span>
+- <span class="isw">[[Triennale/Anno 3/Semestre 2/ISW/Lab/Oggetti]]</span>
 
 ### Un po' di programmazione web
 - <span class="fpw">[[Vue]]</span>
@@ -180,8 +180,8 @@
 ### Solidity per il tirocinio
 ### Imparando
 * <span class="r54">[[Triennale/Anno 3/Semestre 2/R54/Solidity/Imparando/Introduzione|Introduzione]]</span>
-* <span class="r54">[[Valori]]</span>
-* <span class="r54">[[Condizionali]]</span>
+* <span class="r54">[[Triennale/Anno 3/Semestre 2/R54/Solidity/Imparando/Valori]]</span>
+* <span class="r54">[[Triennale/Anno 3/Semestre 2/R54/Solidity/Imparando/Condizionali]]</span>
 * <span class="r54">[[Triennale/Anno 3/Semestre 2/R54/Solidity/Imparando/Funzioni|Funzioni]]</span>
 * <span class="r54">[[Eventi]]</span>
 * <span class="r54">[[Ether]]</span>

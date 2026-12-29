@@ -3,8 +3,8 @@ icon: solidity.png
 ---
 ### Imparando
 * <span class="r54">[[Triennale/Anno 3/Semestre 2/R54/Solidity/Imparando/Introduzione|Introduzione]]</span>
-* <span class="r54">[[Valori]]</span>
-* <span class="r54">[[Condizionali]]</span>
+* <span class="r54">[[Triennale/Anno 3/Semestre 2/R54/Solidity/Imparando/Valori]]</span>
+* <span class="r54">[[Triennale/Anno 3/Semestre 2/R54/Solidity/Imparando/Condizionali]]</span>
 * <span class="r54">[[Triennale/Anno 3/Semestre 2/R54/Solidity/Imparando/Funzioni|Funzioni]]</span>
 * <span class="r54">[[Eventi]]</span>
 * <span class="r54">[[Ether]]</span>
