@@ -1,4 +1,11 @@
-I computer sono calcolatori. La cosa più semplice che puoi farci è fare calcoli. Apri la console (`Ctrl+Shift+J` su Chrome e `Ctrl+Shift+I` su Firefox) per cominciare ad usare JavaScript. Quando digiti un'espressione valida e premi invio, la console visualizzerà (*stamperà*) il risultato.
+I computer sono calcolatori. La cosa più semplice che puoi farci è fare calcoli. Apri la console (`Ctrl+Shift+J` su Chrome e `Ctrl+Shift+I` su Firefox) per cominciare ad usare JavaScript. Quando digiti un'espressione valida e premi invio, la console visualizzerà (*stamperà*) il risultato. [[Stampa|(Non è del tutto vero)]].
+
+```log
+>> 3+2;
+ ← 5
+```
+
+È buona abitudine mettere il `;` alla fine di una riga per dire che il comando finisce lì, ma il bello di JavaScript è che non è obbligatorio:
 
 ```log
 >> 3+2
@@ -10,6 +17,7 @@ Le operazioni di base sono:
 - Sottrazione `-`
 - Moltiplicazione `*`
 - Divisione `/`
+- Resto della divisione (*modulo*) `%`
 - Elevazione a potenza `**`
 
 > **Termine**
@@ -27,6 +35,8 @@ Anche `^` è un operatore in JavaScript, ma fa qualcosa di completamente diverso
  ← 6
 >> 3/2
  ← 1.5
+>> 3%2
+ ← 1
 >> 3**2
  ← 9
 ```

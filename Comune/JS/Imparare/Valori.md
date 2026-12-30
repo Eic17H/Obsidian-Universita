@@ -84,3 +84,5 @@ Si possono anche combinare coi numeri:
 ```
 
 Molte persone odiano JavaScript,
+
+**[[Variabili|Prossima lezione]]**
