@@ -1868,3 +1868,52 @@ function isGuardian(address a) public returns (bool) {
 }
 ```
 
+Da rivedere la definizione di **recov-can-happen**.
+
+Vediamo quali proprietà rimangono da fare e come:
+
+Certora:
+- **cant-change-guardian**: OK
+- **cant-change-guardian-variable**: X
+- **cant-change-owner**: OK
+- **cant-change-owner-variable**: X
+- **only-one-owner**: OK
+- **recov-can-cancel**: ==Variazione di **recov-cant-happen**==
+- **recov-can-cancel-revert**: OK
+- **recov-can-cancel-variable**: X
+- **recov-can-happen**: OK
+- **recov-can-happen-variable**: X
+- **recov-requires-guardian-variable**: X
+- **recov-threshold**: ==🔴Impossibile (richiede di leggere il costruttore)==
+- **recov-threshold-variable**: X
+- **removal-can-cancel**: ==Variazione di **removal-cant-happen**==
+- **removal-can-cancel-revert**: OK
+- **removal-can-cancel-variable**: X
+- **removal-cant-happen**: ==Variazione di **recov-cant-happen** e **cant-change-guardian**==
+- **removal-cant-happen-variable**: X
+- **removal-requires-owner**: ==Variazione di **remova-can-cancel**==
+- **removal-requires-owner-variable**: X
+
+Ah, ne mancano poche.
+
+SolCMC:
+- **cant-change-guardian**: 
+- **cant-change-guardian-variable**: OK
+- **cant-change-owner**: OK
+- **cant-change-owner-variable**: OK
+- **only-one-owner**: OK?
+- **recov-can-cancel**: 
+- **recov-can-cancel-revert**: OK
+- **recov-can-cancel-variable**: OK?
+- **recov-can-happen**: 
+- **recov-can-happen-variable**: 
+- **recov-requires-guardian-variable**: 
+- **recov-threshold**: 
+- **recov-threshold-variable**: 
+- **removal-can-cancel**: 
+- **removal-can-cancel-revert**: ???
+- **removal-can-cancel-variable**: 
+- **removal-cant-happen**: 
+- **removal-cant-happen-variable**: 
+- **removal-requires-owner**: 
+- **removal-requires-owner-variable**: 
