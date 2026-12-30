@@ -376,3 +376,13 @@ keccak256(abi.encode(CHIAVE, vm.getStorageSlot(address(contratto), "mappa")))
 Questo funziona solo se lo giri con la flag `--extra-output storageLayout`, cosa che in questo progetto non si fa.
 
 Però in realtà mi sa che non ho capito niente e questo è tutto falso.
+
+---
+
+`setUp()` non può avere parametri.
+
+Per leggere una mappa:
+```Solidity
+bytes32 slot = keccak256(abi.encode(CHIAVE, uint256(INDICE)));
+vm.load(address(CONTRATTO), slot);
+```

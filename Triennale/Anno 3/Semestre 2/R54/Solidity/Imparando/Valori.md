@@ -46,6 +46,8 @@ Il tipo `address` ha attributi e metodi come una classe di oggetti:
 * `.balance` (`uint256`): quanti soldi ha;
 * Poi gli altri non li ho capiti;
 * Metodi lasciamo stare.
+
+Per castare da `bytes32` ad  `address`, devi fare  `address(uint160(uint256(VALORE_BYTES)))`.
 ### Variabili globali
 
 Ci sono variabili condivise da tutti i contratti.

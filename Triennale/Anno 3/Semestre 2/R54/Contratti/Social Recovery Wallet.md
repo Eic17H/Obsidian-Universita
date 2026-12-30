@@ -1842,3 +1842,29 @@ Domani:
 - Girare Certora
 - Forge
 - Quelle proprietà da migliroare
+
+---
+
+Forge.
+
+Ok devo definire un comportamento da guardiano in Forge. Concettualmente è come con Certora, ma i dettagli sono diversi. Un guardiano è qualcuno che può chiamare un metodo per guardiani senza che reverti. Un non-guardiano è qualcuno per cui non esiste nessuna chiamata a un tale metodo senza che reverti.
+
+Io provo a fare due funzioni: `isGuardian()` e `isntGuardian()`. `isGuardian()` è semplice, basta trovare un singolo esempio. L'altro boh. Come si fa?
+
+In Certora chiamavo con gli stessi argomenti da entrambi i mittenti. Come assumo una revert? Con try/catch.
+
+```Solidity
+function isGuardian(address a) public returns (bool) {
+    bool succ;
+    vm.startPrank(a);
+        try w.initiateRecovery(other) {
+            succ = true;
+            w.cancelRecovery();
+        } catch {
+            succ = false;
+        }
+    vm.stopPrank();
+    return succ;
+}
+```
+
