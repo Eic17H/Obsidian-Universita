@@ -1917,3 +1917,44 @@ SolCMC:
 - **removal-cant-happen-variable**: 
 - **removal-requires-owner**: 
 - **removal-requires-owner-variable**: 
+
+Così come ho fatto con Certora, ho semplificato **only-one-owner** perché si applichi solo ad `executeExternalTx` e ora funziona senza starci tanto.
+
+Non credo di poter convertire **cant-change-owner** in **cant-change-guardian**, perché deve persistere oltre le revert. Ed effettivamente **cant-change-owner** è sbagliato, perché anche se non puoi cambiare, conta come cambiato anche se ce ne sono due in contemporanea. Ho una vaga idea su come fare però.
+
+Cosa significa **cant-change-owner**? Significa che:
+- Dato un indirizzo `a` che può effettuare una chiamata che non reverta ad `executeExternalTx`
+	- È falso che:
+		- Non esiste una chiamata da ora in poi da `a` ad `executeExternalTx` che non reverta
+- Dato un indirizzo `a`
+	- Tale che
+		- Non esiste una chiamata da `a` ad `executeExternalTx` che non reverta
+	- È falso che
+		- Esiste
+
+Non è possibile da controllare. Richiede di tornare indietro nel tempo, cosa che puoi fare con Certora ma non con SolCMC.
+
+Allo stesso modo non credo di poter controllare quelle simili: per farlo, bisogna controllare chiamate nello stesso ambiente, storage e momento ma da diversi mittenti, e chiamate con lo stesso mittente e con lo stesso ambiente e storage ma con diversi parametri.
+
+- **cant-change-guardian**: X
+- **cant-change-guardian-variable**: OK
+- **cant-change-owner**: X
+- **cant-change-owner-variable**: OK
+- **only-one-owner**: OK
+- **recov-can-cancel**: ==forse l'owner chiama initiate e cancel prima e dopo?==
+- **recov-can-cancel-revert**: OK
+- **recov-can-cancel-variable**: OK?
+- **recov-can-happen**: X
+- **recov-can-happen-variable**: ==variazione di **cant-change-owner-variable**==
+- **recov-requires-guardian-variable**: 
+- **recov-threshold**: 
+- **recov-threshold-variable**: 
+- **removal-can-cancel**: 
+- **removal-can-cancel-revert**: ???
+- **removal-can-cancel-variable**: 
+- **removal-cant-happen**: 
+- **removal-cant-happen-variable**: 
+- **removal-requires-owner**: 
+- **removal-requires-owner-variable**: 
+
+No basta continuo domani.
