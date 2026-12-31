@@ -382,8 +382,8 @@
     "repelStrength": 9.7046293666572,
     "linkStrength": 1,
     "linkDistance": 325,
-    "scale": 0.03468207699817486,
-    "close": false
+    "scale": 0.12226278828886099,
+    "close": true
   },
   "openInNewTab": true,
   "canonicalizePropertiesWithDataview": true,
@@ -643,7 +643,7 @@
   "focusScaleFactor": 1.8,
   "highlightOpenNodes": true,
   "highlightSearchResults": true,
-  "maxNodes": 500,
+  "maxNodes": 5000,
   "delay": 500,
   "revertAction": false,
   "enableCSS": false,
@@ -848,7 +848,7 @@
   "collapseLegend": true,
   "resetAfterChanges": false,
   "collapsedSettings": {
-    "automation": false,
+    "automation": true,
     "tags": true,
     "properties": true,
     "links": true,
@@ -866,7 +866,7 @@
     "display": false,
     "filter": true,
     "inputs": true,
-    "performances": true,
+    "performances": false,
     "beta": true
   },
   "selectionMode": "replace",
